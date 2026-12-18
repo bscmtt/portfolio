@@ -127,7 +127,8 @@ export function computer(host: Host) {
   const greetings=Array.from({length:6},(_,n)=>print('> '+'hello'.slice(0,n)+'_','#172433','#8bffcc'))
   const terminal=label(host,greetings[0],1.88,.5,[x,1.87,1.32])
   return (time:number,cue:Arrival)=>{
-    activity.visible=cue.response>0 || Math.sin(6*time)+Math.sin(11*time)>-.82
+    screen.material.color.setScalar(.012+.988*cue.finish.power)
+    activity.visible=cue.finish.power>0 && (cue.response>0 || Math.sin(6*time)+Math.sin(11*time)>-.82)
     terminal.material.map=greetings[cue.letters]
     terminal.visible=cue.response>0
     terminal.scale.y=cue.response
@@ -135,24 +136,14 @@ export function computer(host: Host) {
 }
 
 export function experience(host:Host){
-  const archive=new T.Group(),factory=new T.Group()
-  host.add(archive,factory)
-  const pack=disks(archive),operate=line(factory)
+  const factory=new T.Group()
+  host.add(factory)
   factory.scale.setScalar(.70/.78)
   factory.position.x=-.23
-  return (t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3)=>{
-    archive.visible=cue.pack.cycle<2
-    if(archive.visible)pack(t,cue,hand,opening)
-    factory.visible=cue.factory>0
-    if(factory.visible){
-      factory.scale.setScalar(.70/.78*cue.factory)
-      factory.position.y=-.28*(1-cue.factory)
-      operate(t)
-    }
-  }
+  return line(factory)
 }
 
-function disks(host:Host) {
+export function disks(host:Host) {
   const items = ['index.html','script.js'].map((name,i)=>{
     const disk = new T.Group()
     const m = new Parts()
@@ -173,7 +164,7 @@ function disks(host:Host) {
   const release=items.map(()=>new T.Vector3())
   const target=new T.Vector3(), gripPoint=new T.Vector3()
   const smooth=T.MathUtils.smoothstep
-  return (t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3)=>{
+  return (_t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3)=>{
     const {cycle,pose}=cue.pack
     if(pose){
       host.worldToLocal(gripPoint.copy(hand))
@@ -183,15 +174,11 @@ function disks(host:Host) {
       const phase=cycle-(1-i)
       disk.visible=phase<.96
       if(!disk.visible)return
-      const side=i-.5
       const take=smooth(phase,.035,.225)*pose
       const fly=T.MathUtils.clamp((phase-.405)/.52,0,1)
-      // Queue the remaining disks beside the hand without swapping depth planes.
-      const queue=(i-1)*1.12+Math.min(1-i,Math.floor(cycle)+smooth(cycle%1,.5,.95))*1.12
-      disk.position.set(T.MathUtils.lerp(side*1.12,queue*.7-.49,pose),
-        1.9+.08*Math.sin(t+i)-.29*pose, i*.54-.3)
-      disk.rotation.set(0,0,-side*.30)
-      disk.scale.setScalar(1-.38*pose)
+      disk.position.set(1.86+i*.13,1.235+i*.054,.99)
+      disk.rotation.set(-Math.PI/2*(1-take),0,(i-.5)*.32)
+      disk.scale.setScalar(.19)
       if(!take)return
       if(!fly){
         release[i].copy(gripPoint)
@@ -199,8 +186,8 @@ function disks(host:Host) {
         release[i].y+=.19
       }
       disk.position.lerp(release[i],take)
-      disk.scale.setScalar(T.MathUtils.lerp(1-.38*pose,.24,take))
-      disk.rotation.z=T.MathUtils.lerp(-side*.30,-.18,take)
+      disk.scale.setScalar(T.MathUtils.lerp(.19,.25,take))
+      disk.rotation.z=T.MathUtils.lerp(disk.rotation.z,-.18,take)
       if(fly){
         // Finish horizontally above the opening before the downward part of the arc.
         const arc=4*fly*(1-fly)

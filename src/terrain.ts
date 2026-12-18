@@ -32,7 +32,7 @@ export function runningTrack(world:T.Scene){
   let current=-1
   const road=Array.from({length:count},()=>({center:0,y:0,z:0,pitch:0}))
   return (stage:number,x:number,run:number)=>{
-    const strength=stage>=3 ? smooth(run,.005,.20) : 0
+    const strength=stage===2 ? 0 : smooth(run,.005,.20)
     slab.visible=stripe.visible=strength>0
     if(!strength)return
     if(current!==stage){

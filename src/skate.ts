@@ -68,18 +68,17 @@ export function skateboard(root:T.Group){
     axle.position.set(.48*s,-.124,0)
     return axle
   })
-  const contact=wheels.map(()=>new T.Vector3())
-  function tires(){
-    wheels.forEach((wheel,i)=>deck.localToWorld(contact[i].set(wheel.position.x,-deckHeight,0)))
-    return contact
-  }
-  function roll({ride,flip,release}:Ride,x:number){
+  function roll({ride,flip,release}:Ride,x:number,coast=0){
+    if(coast){
+      ride=1
+      x+=coast
+    }
     deck.visible=ride>0
     if(!ride)return
-    deck.rotation.x=-flip
-    deck.position.y=-.27*release
+    deck.rotation.set(-flip,0,0)
+    deck.position.set(0,-.27*release,0)
     deck.scale.set(ride,ride,ride)
     for(const wheel of wheels)wheel.rotation.z=-x/(.073*1.35)
   }
-  return {roll,tires}
+  return {roll,deck}
 }

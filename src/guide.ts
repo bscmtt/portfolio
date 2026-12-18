@@ -20,8 +20,12 @@ export function guide(root:T.Group, opening:T.Vector3) {
   function oval(c:string,p:V,r:V,rot?:V) {
     m.add(new T.SphereGeometry(1,20,14).scale(...r),c,p,rot)
   }
+  const adult:T.Object3D[]=[],child:T.Object3D[]=[]
+  const cotton='#eee8d7', rib='#464776'
   const hips=joint(root,0,.52)
   m.box(denim,[.432,.193,.302],[0,.016,0],.082)
+  m.drum(skin,.111,.251,[0,.51,0],[0,0,0])
+  m.finish(hips)
   m.box(black,[.45,.065,.321],[0,.061,0],.031)
   m.box('#b3b0a7',[.088,.057,.024],[0,.06,.162],.008)
   m.box(black,[.059,.031,.024],[0,.06,.169])
@@ -30,10 +34,12 @@ export function guide(root:T.Group, opening:T.Vector3) {
   m.box('#627d9f',[.023,.285,.015],[0,.235,.174],.006)
   m.box('#6a84a6',[.119,.118,.016],[.132,.29,.17],.008)
   for(const y of [.158,.233,.308])m.drum('#f8ece0',.009,.013,[0,y,.187])
-  m.drum(skin,.111,.251,[0,.51,0],[0,0,0])
   oval(skin,[0,.442,.129],[.09,.102,.049])
   for(const s of [-1,1])m.box(cuff,[.1,.156,.06],[.093*s,.423,.14],.016,[.15,0,s*.49])
-  m.finish(hips)
+  adult.push(m.finish(hips))
+  m.box(cotton,[.484,.46,.344],[0,.247,0],.094)
+  m.drum(rib,.138,.034,[0,.476,0],[0,0,0])
+  child.push(m.finish(hips))
   // The straps follow the torso. The bag has an open top and a separate front pocket.
   const straps=joint(hips,0,0)
   const pack=joint(hips,0,.21,-.53)
@@ -68,7 +74,6 @@ export function guide(root:T.Group, opening:T.Vector3) {
   for(const s of [-1,1]){
     oval(skin,[s*.345,.246,-.01],[.067,.091,.058])
     oval('#d18e73',[s*.373,.25,.027],[.032,.053,.022])
-    m.add(new T.TorusGeometry(.036,.0084,8,24),gold,[s*.38,.176,.025],[0,s*.51,0])
     m.wire(hair,[[s*.069,.391,.319],[s*.158,.427,.291],[s*.235,.405,.242]],.019)
   }
   // Fade above the ears, swept fringe and a longer nape.
@@ -83,7 +88,10 @@ export function guide(root:T.Group, opening:T.Vector3) {
   for(let i=0;i<6;i++)oval(i%2?hair:'#241b22',[-.27+i*.101,.59+.04*Math.cos(i),.227],
     [.09,.142,.094],[.2,0,-.52])
   m.finish(head)
+  for(const s of [-1,1])m.add(new T.TorusGeometry(.036,.0084,8,24),gold,[s*.38,.176,.025],[0,s*.51,0])
+  adult.push(m.finish(head))
   const shades=joint(hips,0,0)
+  adult.push(shades)
   // Each pair travels independently between the desk and the head.
   const glasses=joint(hips,0,0)
   for(const s of [-1,1]){
@@ -108,16 +116,21 @@ export function guide(root:T.Group, opening:T.Vector3) {
   const limbs=[-1,1].map(s=>{
     const shoulder=joint(hips,s*.243,.378)
     m.box(shirt,[.18,.335,.207],[0,-.082,0],.083)
-    m.finish(shoulder)
+    adult.push(m.finish(shoulder))
+    oval(skin,[0,-.17,0],[.073,.128,.077])
+    m.box(cotton,[.188,.221,.209],[0,-.031,0],.066)
+    m.drum(rib,.094,.021,[0,-.124,0],[0,0,0])
+    child.push(m.finish(shoulder))
     const elbow=joint(shoulder,0,-.222)
     m.drum(cuff,.101,.092,[0,-.024,0],[0,0,0])
-    oval(skin,[0,-.135,0],[.071,.153,.075])
     m.drum(black,.07,.045,[0,-.215,0],[0,0,0])
+    adult.push(m.finish(elbow))
+    oval(skin,[0,-.135,0],[.071,.153,.075])
     oval(cheek,[0,-.298,.014],[.077,.104,.082])
     oval(skin,[-s*.044,-.277,.081],[.037,.057,.032])
     m.finish(elbow)
     const palmOpen=joint(elbow,0,-.32,.014)
-    if(s===1){
+    if(s===-1){
       for(let j=0;j<4;j++){
         const length=[.112,.14,.151,.13][j]
         m.box(skin,[.035,length,.063],[(j-1.5)*.043,-.043-length*.38,0],.017,[0,0,(j-1.5)*.11])
@@ -196,24 +209,29 @@ export function guide(root:T.Group, opening:T.Vector3) {
     transfer(glasses,1.60,1-study.glasses,0,other)
     grasp(1,target.lerp(other,study.change),study.adjust)
   }
-  function animate(time:number, stride:number, run:number, jump:number, hello:number, land:number, cue:Arrival){
+  function animate(time:number, stride:number, run:number, jump:number, land:number, cue:Arrival){
     const {turn,reach,study,connect,spin,hold,typing}=cue
     const {pose,grip,lift:throwArm,watch,bounce}=cue.pack
+    const young=cue.station===1
+    for(const piece of adult)piece.visible=!young
+    for(const piece of child)piece.visible=young
+    head.scale.setScalar(young ? 1.055 : 1)
     straps.visible=pack.visible=pose>0
     straps.scale.setScalar(pose)
     pack.scale.setScalar(pose)
     pack.position.y=.21-.052*bounce
     pack.rotation.x=.14*bounce
-    const {sit,adjust,keys,read}=study
+    const {adjust,keys,read}=study
+    const sit=study.sit+cue.finish.sit
     const inspect=.62*connect-.57*cue.drawer.reach+.56*(grip-throwArm)+.23*bounce
     // Plant the feet again at both ends of a short step towards a prop.
-    const step=sit+pose+cue.press+connect
+    const step=study.sit+cue.finish.approach+cue.finish.stand+pose+connect
     const walking=Math.abs(Math.sin(Math.PI*step))
     const phase=stride*2*Math.PI/1.16
-    const blink=Math.max(0,Math.cos(time*1.94+2.3))**110
+    const blink=(1-cue.face)*Math.max(0,Math.cos(time*1.94+2.3))**110
     eyes.scale.y=1-.94*blink
     eyes.position.x=.006*Math.sin(time*1.19)
-    head.rotation.set(-.1+.055*Math.sin(time*1.55)-jump*.19,.22*Math.sin(time*.91)*(1-run),.074*Math.sin(time*1.73)+.16*hello)
+    head.rotation.set(-.1+.055*Math.sin(time*1.55)-jump*.19,.22*Math.sin(time*.91)*(1-run),.074*Math.sin(time*1.73)+.055*cue.finish.offer)
     head.rotation.y-=.32*turn
     head.rotation.x+=.2*Math.sin(Math.PI*cue.net.signal)-.18*Math.sin(Math.PI*cue.net.flow)
     head.rotation.x+=.10*cue.drawer.open+.10*cue.drawer.tap-.23*cue.play+.22*cue.nod-.16*cue.check+.49*read+.25*adjust
@@ -221,15 +239,14 @@ export function guide(root:T.Group, opening:T.Vector3) {
     head.rotation.x+=.22*grip-.51*watch-.27*throwArm
     head.rotation.y+=.36*pose-.44*watch
     head.rotation.y=T.MathUtils.lerp(head.rotation.y,.03,cue.face)
-    hips.position.y=.515-.085*land-.055*inspect+.014*Math.sin(time*2.7)+.035*run*Math.cos(2*phase)-.026*walking
+    hips.position.y=.515-.028*cue.finish.sit-.085*land-.055*inspect+.014*Math.sin(time*2.7)+.035*run*Math.cos(2*phase)-.026*walking
     hips.rotation.set(.16*run+.21*inspect+.12*cue.type,.097*Math.sin(phase)*run,-.035*Math.sin(time*1.52))
-    hips.rotation.x+=.12*sit-.16*throwArm
+    hips.rotation.x+=.12*study.sit+.32*cue.finish.lean+.13*cue.finish.keys+.10*cue.finish.offer-.16*throwArm
     if(cue.station===4)hips.rotation.x-=.21*spin
     if(pose)pack.localToWorld(opening.set(0,.29,0))
     for(const {s,thigh,knee,ankle,shoulder,elbow,palmOpen} of limbs) {
       const swing=s*Math.sin(phase)*run
       const lift=Math.max(0,s*Math.cos(phase))*run
-      const wave=s===1?hello:0
       thigh.scale.setScalar(1)
       thigh.rotation.set(0,0,0)
       knee.rotation.set(0,0,0)
@@ -242,7 +259,7 @@ export function guide(root:T.Group, opening:T.Vector3) {
       ankle.rotation.x=-thigh.rotation.x-knee.rotation.x-.25*lift+(cue.station===4 ? .21*spin : 0)
       shoulder.scale.setScalar(1)
       shoulder.rotation.x=.77*swing-.08
-      shoulder.rotation.z=s*(.143+.055*Math.sin(time*2)+1.2*jump+1.98*wave)
+      shoulder.rotation.z=s*(.143+.055*Math.sin(time*2)+1.2*jump)
       elbow.rotation.x=-.27-.47*run
       const active=s===-1
       const support=active
@@ -257,7 +274,7 @@ export function guide(root:T.Group, opening:T.Vector3) {
           elbow.rotation.x-=.57*hold-.08*typing
         }
       }
-      if(cue.station===2 && cue.pack.cycle<2){
+      if(cue.station===1 && cue.pack.cycle<2){
         if(s===1){
           shoulder.rotation.x-=1.1*grip+1.29*throwArm
           shoulder.rotation.z+=.13*grip+.35*throwArm
@@ -278,14 +295,20 @@ export function guide(root:T.Group, opening:T.Vector3) {
           elbow.rotation.x-=.06*spin
         }
       }else if(active && cue.station!==5){
-        shoulder.rotation.x-=1.13*reach+.32*cue.press+.61*spin
+        shoulder.rotation.x-=1.13*reach+.61*spin
         shoulder.rotation.z-=.38*reach+.16*spin
         elbow.rotation.x-=.24*inspect+.23*reach
       }
-      elbow.rotation.z=wave*cue.waveAngle
-      palmOpen.visible=wave>0
-      palmOpen.scale.setScalar(wave)
-      if(cue.station===2 && cue.pack.cycle<2 ? !active : active) elbow.localToWorld(hand.set(0,-.3,.014))
+      // Offer the right hand, thumb up, with a slight bend in the elbow.
+      const offer=s===-1 ? cue.finish.offer : 0
+      shoulder.rotation.x-=.78*offer+.24*cue.finish.sit
+      shoulder.rotation.z-=.47*offer
+      elbow.rotation.x-=.68*offer+.24*cue.finish.sit
+      elbow.rotation.z=0
+      elbow.rotation.y=-1.38*offer
+      palmOpen.visible=offer>0
+      palmOpen.scale.setScalar(offer)
+      if(cue.station===1 && cue.pack.cycle<2 ? !active : active) elbow.localToWorld(hand.set(0,-.3,.014))
       if(support && hold && cue.station===5) elbow.localToWorld(palm.set(0,-.3,.014))
     }
     finger.visible=spin>0
@@ -358,10 +381,5 @@ export function guide(root:T.Group, opening:T.Vector3) {
       elbow.rotation.x=mix(elbow.rotation.x,-.4-.32*load,ride)
     }
   }
-  const soles=limbs.map(()=>new T.Vector3())
-  function footPositions(){
-    limbs.forEach(({ankle},i)=>ankle.localToWorld(soles[i].set(0,-.126,.04)))
-    return soles
-  }
-  return {animate,grasp,eyewear,footPositions,skate}
+  return {animate,grasp,eyewear,skate}
 }

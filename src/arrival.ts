@@ -2,7 +2,7 @@ import { MathUtils } from 'three'
 
 const smooth=MathUtils.smoothstep
 const readingTime=6.2
-export const duration=(station:number)=>station===0 ? 2.6 : station===2 ? 7.5 : readingTime
+export const duration=(station:number)=>station===1 || station===6 ? 7.5 : readingTime
 
 // One reach, wind-up and throw per disk. Each cycle starts with the front disk.
 function packing(seconds:number,weight:number){
@@ -17,21 +17,45 @@ function packing(seconds:number,weight:number){
 }
 // Each prop and the corresponding gesture share a single, interruptible clock.
 export function arrival(station:number, seconds:number, weight:number) {
-  // Keep the original laptop choreography on its own clock.
+  const home=station===1
   const elapsed=Math.min(1,seconds/duration(station))
-  const factory=station===2 ? smooth(seconds,3.32,3.94) : 0
-  const u=station===2 ? MathUtils.clamp((seconds-3.8)/3.7,0,1) : elapsed
+  // The childhood scene opens at the keyboard, after the dismount and swivel.
+  const u=home ? Math.min(1,.36+seconds*.115) : elapsed
   const pulse=(a:number,b:number,c:number,d:number)=>
     smooth(u,a,b)*(1-smooth(u,c,d))*weight
-  const pack=packing(station===2 ? seconds : 0,station===2 ? weight : 0)
-  const turn=station===4 ? smooth(elapsed,0,.105)*(1-smooth(elapsed,.86,1))*weight : station===3 ? pulse(.01,.17,.85,.995) : station===2 ? pack.pose+pulse(0,.21,.76,1) : station===6 ? 0 : pulse(0,.21,.76,1)
-  const reach=station===6 ? 0 : pulse(.12,.32,.61,.83)
-  const response=station===1 ? pulse(.32,.39,.79,.9) : pulse(.29,.43,.69,.88)
-  const press=station===1 ? pulse(.085,.29,.4,.65) : 0
-  const letters=Math.floor(5*smooth(u,.4,.64))
-  const wave=station===6 ? pulse(.09,.23,.65,.79) : 0
-  const waveAngle=.51+.49*Math.sin(5*Math.PI*smooth(u,.16,.74))
-  const face=station===6 ? pulse(.01,.14,.9,1) : 0
+  const pack=packing(home ? (seconds-4.37)*1.24 : 0,home ? weight : 0)
+  const turn=station===4 ? smooth(elapsed,0,.105)*(1-smooth(elapsed,.86,1))*weight : station===3 ? pulse(.01,.17,.85,.995) : home || station===6 ? 0 : pulse(0,.21,.76,1)
+  const reach=home || station===6 ? 0 : pulse(.12,.32,.61,.83)
+  const response=home ? pulse(.4,.45,.65,.76) : 0
+  const letters=Math.floor(5*smooth(u,.42,.56))
+  const atDesk=home || station===6
+  const end=atDesk ? weight : 0
+  const face=smooth(u,.61,.77)*end*(1-pack.pose)
+  // Face the open side of the chair before sitting. Swivel only once seated.
+  const approach=smooth(u,.067,.155)*end
+  const settle=smooth(u,.15,.235)*end
+  const swivel=end ? smooth(u,.235,.355) : 0
+  const stand=smooth(u,.75,.865)*end
+  const takeoff=home ? 1 : MathUtils.clamp(seconds/.48,0,1)
+  const finish={
+    ride:(1-smooth(takeoff,0,.78))*end,
+    hop:4*takeoff*(1-takeoff)*end,
+    land:pulse(.057,.07,.08,.105)*end,
+    coast:home ? 0 : seconds*5.2,
+    approach,
+    sit:settle-stand,
+    backStep:.81*(1-smooth(settle,.12,1)),
+    stand,
+    lean:atDesk ? pulse(.125,.17,.18,.235)+pulse(.71,.757,.78,.855) : 0,
+    seatX:1.78+.35*swivel*end-(home ? .86*pulse(.235,.355,.59,.744) : 0),
+    seatZ:2.35-.22*swivel*end,
+    yaw:Math.PI/2+swivel*(1.5*Math.PI-2.39+2.18*smooth(u,.585,.744)),
+    offer:home ? 0 : smooth(u,.87,.976)*end,
+    keys:(home ? 1-smooth(u,.555,.59) : pulse(.35,.396,.555,.59))*end,
+    power:home ? 1 : smooth(u,.24,.34)*end,
+    output:smooth(u,.39,.56)*end,
+    weight:end
+  }
   const spin=station===2 ? pulse(.1,.26,.74,.9) : station===4 ? pulse(.31,.43,.664,.765) : 0
   const angle=station===2 ? smooth(u,.26,.74)*4*Math.PI : 0
   const hold=station===2 || station===5 ? pulse(.04,.2,.79,.96) : 0
@@ -59,7 +83,7 @@ export function arrival(station:number, seconds:number, weight:number) {
   }
   const verify=station===4 ? pulse(.21,.229,.303,.33) : 0
   const check=station===4 ? pulse(.217,.241,.27,.325) : 0
-  const nod=station===6 ? pulse(.79,.88,.89,1) : station===1 ? pulse(.69,.75,.76,.84) : 0
+  const nod=station===6 ? pulse(.875,.925,.93,.994) : station===1 ? pulse(.69,.75,.76,.84) : 0
   const study={
     sit:station===3 ? pulse(.24,.38,.63,.76) : 0,
     approach:station===3 ? pulse(0,.15,.85,1) : 0,
@@ -72,6 +96,6 @@ export function arrival(station:number, seconds:number, weight:number) {
     read:station===3 ? pulse(.31,.36,.4,.45)+pulse(.56,.61,.64,.69) : 0,
     tap:Math.sin(seconds*18)
   }
-  return {station,pack,face,waveAngle,written,game,play,drawer,net,verify,study,press,letters,nod,factory,check,turn,reach,response,wave,spin,angle,hold,type,typing,connect}
+  return {station,pack,face,finish,written,game,play,drawer,net,verify,study,letters,nod,check,turn,reach,response,spin,angle,hold,type,typing,connect}
 }
 export type Arrival=ReturnType<typeof arrival>

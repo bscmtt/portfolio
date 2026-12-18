@@ -7,6 +7,26 @@ const view = one('#view')
 const language = one('#lang')
 const elements=[...document.querySelectorAll<HTMLElement>('[data-en]')]
 const it=elements.map(el=>el.textContent!)
+const copy=one<HTMLButtonElement>('#copy')
+const email=one<HTMLAnchorElement>('.email a')
+const statusText=one('.email [role=status]')
+let clearStatus=0
+copy.hidden=!navigator.clipboard?.writeText
+copy.onclick=async()=>{
+  const english=document.documentElement.lang==='en'
+  try{
+    await navigator.clipboard.writeText(email.textContent!)
+    statusText.textContent=english?'Copied':'Copiata'
+  }catch{
+    const range=document.createRange()
+    range.selectNodeContents(email)
+    window.getSelection()?.removeAllRanges()
+    window.getSelection()?.addRange(range)
+    statusText.textContent=english?'Copy the selected address':'Copia l’indirizzo selezionato'
+  }
+  clearTimeout(clearStatus)
+  clearStatus=window.setTimeout(()=>statusText.textContent='',2200)
+}
 const originalTitle=document.title
 const description=one<HTMLMetaElement>('meta[name="description"]')
 const italianDescription=description.content
@@ -18,9 +38,10 @@ function translate(english:boolean) {
   one('header nav').ariaLabel=english?'Main':'Principale'
   language.textContent=english?'IT':'EN'
   document.querySelectorAll<HTMLAnchorElement>('a[download]').forEach(el=>el.href='/Mattia-Boschini-'+(english?'EN':'IT')+'.pdf')
+  copy.title=copy.ariaLabel=english?'Copy email':'Copia email'
+  statusText.textContent=''
   language.lang=english?'it':'en'
   language.ariaLabel=english?'IT · Italiano':'EN · English'
-  one('#story').textContent=english?'My story':'Percorso'
   one('#projects').textContent=english?'Projects':'Progetti'
   one('figcaption span').textContent=english?'Drag to rotate':'Trascina per ruotare'
   one('.timeline').ariaLabel=english?'Chapters':'Capitoli'
@@ -55,7 +76,7 @@ function paint(value:number) {
   progress=value
   const animated=select && view.parentElement!.classList.contains('ready') && !motion.matches
   document.documentElement.classList.toggle('running',Boolean(animated))
-  const flight=!animated ? 0 : Math.min(1,Math.max(0,(.37-Math.abs(value-2.5))*5))
+  const flight=!animated ? 0 : Math.min(1,Math.max(0,(.37-Math.abs(value-1.5))*5))
   document.documentElement.style.setProperty('--flight',String(flight))
   const chapter=animated ? value : position
   const index=Math.round(chapter)
@@ -70,7 +91,7 @@ function paint(value:number) {
   })
   if(current===index)return
   // Transparent chapters remain in the document, but only visible actions take focus.
-  sections.forEach((section,i)=>section.querySelectorAll('a').forEach(a=>a.inert=i!==index))
+  sections.forEach((section,i)=>section.querySelectorAll<HTMLElement>('a,button').forEach(a=>a.inert=i!==index))
   sections[current]?.classList.remove('active')
   sections[index].classList.add('active')
   current=index
@@ -85,7 +106,7 @@ function paint(value:number) {
 function showFallback(){
   if(current===0 && fallback.srcset===homeSources)return
   fallback.srcset=current===0?homeSources:''
-  fallback.src=['/pc.webp','/desktop.webp','/line.webp','/books.webp','/rack.webp','/code.webp','/mac.webp'][current]
+  fallback.src=['/pc.webp','/line.webp','/books.webp','/rack.webp','/code.webp','/mac.webp'][current]+'?v=6cap'
 }
 // Keep normal skating between neighbours, skip intermediate scenes on shortcuts.
 document.querySelectorAll<HTMLAnchorElement>('header a[href^="#"], .timeline a').forEach(link=>{
@@ -102,7 +123,7 @@ document.querySelectorAll<HTMLAnchorElement>('header a[href^="#"], .timeline a')
   })
 })
 view.addEventListener('webglcontextlost',showFallback,true)
-const redirects:Record<string,string>={'#automazione':'#codice','#rete':'#server','#menu':'#sviluppo'}
+const redirects:Record<string,string>={'#pc':'#home','#automazione':'#codice','#rete':'#server','#menu':'#sviluppo'}
 function resolveChapter(){
   const hash=redirects[location.hash]
   if(hash) location.replace(hash)
@@ -129,9 +150,9 @@ addEventListener('wheel',e=>{
   const from=Math.round(position)
   const next=from+dir
   const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
-  const firstStop=dir>0 ? 2 : 3
+  const firstStop=dir>0 ? 1 : 2
   const crosses=dir*(firstStop-from)>0 && Math.abs(pixels)>=Math.abs(positions[firstStop])
-  if(next!==2 && next!==3 && !crosses)return
+  if(next!==1 && next!==2 && !crosses)return
   e.preventDefault()
   wheelDistance+=Math.abs(pixels)
   if(wheelDistance<8)return

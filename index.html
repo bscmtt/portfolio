@@ -81,7 +81,6 @@
   <header>
     <a class="brand" href="#home"><img src="/mark.svg?v=mb-unito" width="49" height="32" alt="">bscmtt</a>
     <nav aria-label="Principale">
-      <a href="#pc" id="story">Percorso</a>
       <a id="projects" href="#server">Progetti</a>
       <a href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a id="contact" href="#oggi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span data-en="Contact">Contatti</span></a>
@@ -90,7 +89,7 @@
   </header>
   <figure>
     <div id="view">
-      <img class="fallback" src="/pc.webp" srcset="/pc-small.webp 720w, /pc.webp 1080w" sizes="(max-width: 700px) min(100vw, 40svh), 53vw" fetchpriority="high" alt="">
+      <img class="fallback" src="/pc.webp?v=6cap" srcset="/pc-small.webp?v=6cap 720w, /pc.webp?v=6cap 1080w" sizes="(max-width: 700px) min(100vw, 40svh), 53vw" fetchpriority="high" alt="">
     </div>
     <figcaption>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 10V7L4 11l5 4v-3m-4-1C-5 24 31 18 20 9M12 5h4v4"/></svg>
@@ -101,15 +100,9 @@
     <section id="home"><article>
       <h1>Mattia Boschini</h1>
       <p class="role" data-en="Systems administration &amp; software development">Sistemistica e sviluppo software</p>
-      <p data-en="I spent three years in industrial automation. Today I study computer science and manage Linux infrastructure for two projects I co-founded.">Tre anni nell’automazione industriale. Oggi studio Informatica e gestisco le infrastrutture Linux di due progetti che ho cofondato.</p>
-      <a class="go" href="#pc" data-en="My story">Il mio percorso</a>
+      <p data-en="At 12, I was editing game files on my first Windows XP PC. Today I study computer science and run Linux servers for two projects I co-founded.">A 12 anni modificavo i file dei giochi sul mio primo PC con Windows XP. Oggi studio Informatica e gestisco i server Linux di due progetti che ho cofondato.</p>
+      <a class="go" href="#codice" data-en="My story">Il mio percorso</a>
       <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Profile PDF">Profilo PDF</a>
-    </article></section>
-    <section id="pc"><article>
-      <h2 data-en="My first PC">Il primo PC</h2>
-      <p class="lead" data-en="I was 12. It ran Windows XP.">Io avevo 12 anni. Lui, Windows XP.</p>
-      <p data-en="I started by editing game configuration files, experimenting with physics and how objects behaved.">Ho iniziato modificando i file di configurazione dei videogiochi, sperimentando con la fisica e il comportamento degli oggetti.</p>
-      <p data-en="Then came my first scripts and HTML pages.">Poi i primi script e le prime pagine HTML.</p>
     </article></section>
     <section id="codice"><article>
       <h2 data-en="Automation">Automazione</h2>
@@ -152,20 +145,27 @@
     </article></section>
     <section id="oggi"><article>
       <h2><span data-en="Let’s work together">Lavoriamo insieme</span><span class="question" data-en=".">?</span></h2>
-      <p data-en="Have a project in mind? Let’s talk.">Hai un progetto in mente? Parliamone.</p>
-      <a class="go external" href="mailto:mattia.boschini25@gmail.com" data-en="Email me">Scrivimi</a>
+      <p data-en="A project, a collaboration or a job opportunity. Let’s talk.">Un progetto, una collaborazione o un’opportunità professionale. Parliamone.</p>
+      <div class="email">
+        <a href="mailto:mattia.boschini25@gmail.com">mattia.boschini25@gmail.com</a>
+        <button id="copy" aria-label="Copia email" title="Copia email" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/>
+          </svg>
+        </button>
+        <span role="status"></span>
+      </div>
       <a class="github" href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Profile PDF">Profilo PDF</a>
     </article></section>
   </main>
   <nav class="timeline" aria-label="Capitoli">
     <a href="#home" aria-current="step"><b>00</b><span data-en="Profile">Profilo</span></a>
-    <a href="#pc"><b>01</b><span data-en="First PC">Primo PC</span></a>
-    <a href="#codice"><b>02</b><span data-en="Automation">Automazione</span></a>
-    <a href="#studio"><b>03</b><span data-en="Computer science">Informatica</span></a>
-    <a href="#server"><b>04</b><span data-en="Web infrastructure">Sistemi web</span></a>
-    <a href="#sviluppo"><b>05</b><span data-en="Software and AI">Sviluppo e AI</span></a>
-    <a href="#oggi"><b>06</b><span data-en="Contact">Contatti</span></a>
+    <a href="#codice"><b>01</b><span data-en="Automation">Automazione</span></a>
+    <a href="#studio"><b>02</b><span data-en="Computer science">Informatica</span></a>
+    <a href="#server"><b>03</b><span data-en="Web infrastructure">Sistemi web</span></a>
+    <a href="#sviluppo"><b>04</b><span data-en="Software and AI">Sviluppo e AI</span></a>
+    <a href="#oggi"><b>05</b><span data-en="Contact">Contatti</span></a>
   </nav>
   <script type="module" src="/src/main.ts"></script>
 </body>

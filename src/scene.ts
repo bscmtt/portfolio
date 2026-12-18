@@ -1,12 +1,11 @@
 import { skateboard, skating, deckHeight } from './skate'
 import { terrain, runningTrack } from './terrain'
-import { keyTrail } from './keyTrail'
 import { arrival, duration, type Arrival } from './arrival'
 import { journey } from './journey'
 import * as T from 'three'
-import { computer, experience } from './models'
+import { experience } from './models'
 import { texture } from './art'
-import { desk, code, systems, laptop } from './projects'
+import { desk, code, systems, workstation } from './projects'
 import { guide } from './guide'
 
 const smooth=T.MathUtils.smoothstep
@@ -47,7 +46,7 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     world.add(mesh)
     return mesh
   }
-  const builders = [computer,experience,desk,systems,code,laptop]
+  const builders = [(root:T.Group)=>workstation(root,true),experience,desk,systems,code,workstation]
   const models = new Map<number,{root:T.Group, tick:(t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3,second:T.Vector3)=>void, contact:ReturnType<typeof shade>}>()
   function prepare(id:number) {
     const cached=models.get(id)
@@ -65,11 +64,10 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
   world.add(mattia)
   const route=journey(world)
   const track=runningTrack(world)
-  const keyboard=keyTrail(world)
   const opening=new T.Vector3()
   const second=new T.Vector3()
   const board=skateboard(mattia)
-  const {animate,eyewear,grasp,footPositions,skate}=guide(mattia,opening)
+  const {animate,eyewear,grasp,skate}=guide(mattia,opening)
   const hand=new T.Vector3()
   const foot=shade(2.2,1.3)
   // Recycle a short run of illuminated tiles under the traveller.
@@ -80,10 +78,11 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
   const transform=new T.Matrix4()
   let yaw=0, target=0, x=0, pointer=-1
   let previous=0, elapsed=0, frame=0, aspect=1, context=true
-  let settled=-1, seconds=0, packingTime=0
+  let settled=-1, seconds=0
   let facing=1
   let secured=false
-  let goal=initial, progress=initial, speed=0
+  // World stations are one-based. The first desk is at x=0.
+  let goal=initial+1, progress=initial+1, speed=0
   // Build neighbours between gestures instead of merging geometry during a run.
   let pending=false
   function warmNeighbours(){
@@ -100,6 +99,7 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     else setTimeout(warm,180)
   }
   function select(index:number,jump=false) {
+    index+=1
     if(Math.round(index)!==Math.round(goal)) target=0
     if(jump){ progress=index; speed=0; settled=-1 }
     goal=index
@@ -128,9 +128,9 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
       progress=goal
       speed=0
     }else{
-      progress=T.MathUtils.clamp(start+speed*dt,0,builders.length)
+      progress=T.MathUtils.clamp(start+speed*dt,1,builders.length)
     }
-    if(start!==progress) onProgress(progress)
+    if(start!==progress) onProgress(progress-1)
     yaw=still?target:yaw+(target-yaw)*(1-Math.exp(-dt*12))
     const t=still?0:elapsed
     const station=Math.round(progress)
@@ -140,33 +140,19 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
       settled=station
       seconds=0
     }
-    if(settled>=0 && (station!==0 || !document.documentElement.classList.contains("starting"))) seconds+=dt
-    if(station!==0 && settled>=0 && seconds<1)warmNeighbours()
+    if(settled>=0 && (station!==1 || !document.documentElement.classList.contains("starting"))) seconds+=dt
+    if(settled>=0 && seconds<1)warmNeighbours()
     const active=settled>=0 && seconds<duration(station) ? String(settled) : ''
     if(view.dataset.arrival!==active) view.dataset.arrival=active
-    // Ease out of the packing pose as the run starts. Refill only off camera.
-    if(still || Math.abs(progress-2)>.8)packingTime=0
-    else if(settled===2)packingTime=seconds
     const weight=settled===station ? 1-smooth(Math.abs(progress-station),.035,.22) : 0
     // Representative poses for reduced motion and the static WebP renders.
-    const snapshot=still ? ({2:5.48,3:3.2,4:3.43,5:3.89} as Record<number,number>)[station] : 0
-    const cue=snapshot ? arrival(station,snapshot,1) : station===2
-      ? arrival(2,packingTime,1-smooth(Math.abs(progress-2),.035,.34))
-      : arrival(station,seconds,weight)
-    if(station!==2 && packingTime){
-      const previousPose=arrival(2,packingTime,0)
-      cue.pack.cycle=Math.floor(previousPose.pack.cycle+.1)
-      cue.factory=previousPose.factory
-    }
+    const snapshot=still ? ({1:.24,2:2.82,3:3.2,4:3.43,5:3.89,6:7.5} as Record<number,number>)[station] : 0
+    const cue=arrival(station,snapshot || seconds,snapshot ? 1 : weight)
     const {pose}=cue.pack
-    const intro=smooth(progress,0,1)
-    const launch=smooth(progress,.18,.95)
-    const jump=4*launch*(1-launch)
-    const distance=Math.max(0,progress-1)
+    const distance=progress-1
     const run=Math.sin(Math.PI*(distance%1))**2
     const travel=distance*8
     const {flight,fall,land}=route(progress,travel)
-    const onKeys=progress>1 && progress<2
     const stage=Math.floor(progress)
     const rolling=stage>0 && stage!==2
     const retreat=(rolling ? .96 : 1.9)*run
@@ -177,36 +163,39 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     if(!rolling || run<.001)facing=1
     else if(Math.abs(speed)>.01)facing+=(Math.sign(speed)-facing)*(1-Math.exp(-dt*13))
     const trick=skating(stage,progress,facing)
+    const f=cue.finish
+    // Keep rolling through the last snap point, then let the deck coast independently.
+    if(stage===5 && progress>5.825 && goal===6)trick.ride=1
+    if(f.weight)trick.ride=f.ride
     const {ride,air:hop}=trick
-    board.roll(trick,runner)
-    const focus=.075*ride+.36*ground.y+.27*hop-.22*ground.z+1.56-.24*flight-.19*intro+.19*jump-.1*run+.31*pose
-    const h=Math.max(5.55,6.9/aspect)*(.5-.04*jump-.037*run-.048*pose-.056*cue.study.sit)
+    const coasting=f.weight>0 && f.coast>0 && f.coast<6
+    board.roll(trick,runner,coasting ? f.coast : 0)
+    const focus=.075*ride+.36*ground.y+.27*hop-.22*ground.z+1.37-.24*flight-.1*run+.31*pose
+    const h=Math.max(5.55,6.9/aspect)*(.5-.037*run-.048*pose-.056*cue.study.sit-.022*f.offer)
     camera.top=h
     camera.bottom=-h
     camera.left=-h*aspect
     camera.right=h*aspect
-    const gaze=travel+1.12*curve
+    const gaze=travel+1.12*curve+.06*f.offer
     const orbit=curve*3.1*Math.sin(2*Math.PI*(progress%1))
-    camera.position.set(gaze+orbit,focus+5.04-1.6*jump+1.24*run-5*flight,17)
+    camera.position.set(gaze+orbit,focus+5.04+1.24*run-5*flight,17)
     camera.lookAt(gaze,focus,0)
     camera.updateProjectionMatrix()
     key.position.x=travel-4
     key.target.position.x=travel
     key.target.updateMatrixWorld()
-    // The guide springs out of the picture tube, then runs to each stop.
-    mattia.visible=launch>0
-    foot.visible=launch>0 && flight===0 && hop<.5
+    foot.visible=flight===0 && hop<.5
     path.visible=distance>0
-    if(mattia.visible){
-      const size=smooth(launch,0,.46)*(1.28+.11*run)
+    {
+      const size=1.28+.11*run-.14*(1-smooth(progress,1,1.5))
       mattia.scale.setScalar(size)
-      const dx=mix(-1.09,2.035,launch)-retreat-.49*cue.study.sit-.31*cue.press-.45*cue.drawer.reach+.33*cue.drawer.open-.215*cue.drawer.key-.38*cue.connect+(station===4 ? -.52 : .26)*cue.spin-1.17*pose
-      mattia.position.set(travel+dx,ground.y+.82*hop+1.77*(1-launch)+1.08*jump,1.54+ground.z-.37*cue.drawer.reach+.63*cue.drawer.open-.49*cue.drawer.key-.68*cue.study.approach-.37*cue.study.sit-.87*cue.press+.98*jump)
-      mattia.rotation.y=-.29+.29*cue.face-.88*cue.turn-.24*cue.drawer.reach+(station===4 ? -.12 : .19)*cue.spin-.35*pose+run*(.29+1.59*facing)+jump*.75-1.95*flight
+      const dx=2.035-retreat-.49*cue.study.sit-.45*cue.drawer.reach+.33*cue.drawer.open-.215*cue.drawer.key-.38*cue.connect+(station===4 ? -.52 : .26)*cue.spin
+      mattia.position.set(travel+dx,ground.y+.82*hop,1.54+ground.z-.37*cue.drawer.reach+.63*cue.drawer.open-.49*cue.drawer.key-.68*cue.study.approach-.37*cue.study.sit)
+      mattia.rotation.y=-.29+.29*cue.face-.88*cue.turn-.24*cue.drawer.reach+(station===4 ? -.12 : .19)*cue.spin-.35*pose+run*(.29+1.59*facing)-1.95*flight
       const ahead=terrain(stage,runner+.15)
       const behind=terrain(stage,runner-.15)
       mattia.rotation.y-=curve*Math.atan2(ahead.z-behind.z,.30)
-      mattia.rotation.z=-.22*jump+.17*flight+.29*curve*Math.atan2(ahead.y-behind.y,.30)
+      mattia.rotation.z=.17*flight+.29*curve*Math.atan2(ahead.y-behind.y,.30)
       if(ride){
         const back=terrain(stage,runner-.48*size)
         const front=terrain(stage,runner+.48*size)
@@ -215,9 +204,11 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
         mattia.rotation.z=mix(mattia.rotation.z,slope*(1-hop)+trick.pitch,ride)
         mattia.position.y+=ride*(size*(deckHeight+trick.pivot)+(front.y+back.y)/2-ground.y+.22*hop+.27*trick.release)
       }
+      mattia.position.y+=.36*f.hop
+      mattia.position.x-=.49*smooth(f.coast,0,2.52)*f.weight
       foot.position.set(travel+dx,.015+ground.y,mattia.position.z)
-      foot.scale.set(launch*(1+.46*ride),launch,launch)
-      hand.copy(animate(t,(rolling ? runner-2.035 : travel)*.56,Math.sqrt(run)*(1-flight)*(1-.55*hop),jump+flight+.73*hop,cue.wave,land,cue))
+      foot.scale.set(1+.46*ride,1,1)
+      hand.copy(animate(t,(rolling ? runner-2.035 : travel)*.56,Math.sqrt(run)*(1-flight)*(1-.55*hop),flight+.73*hop+.47*f.hop,land+f.land,cue))
       skate(trick)
     }
     // Objects have fixed stations in world space. Only neighbours need geometry.
@@ -231,10 +222,10 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
         if(i===3)secured=false
         continue
       }
-      const size=mix(1,[.78,.78,.86,.86,.84,.86][i],intro)*k
-      root.position.set(i*8-.68*intro,-.35*(1-k)-(i===3 ? .68 : .12)*curve,-.48*intro-(i===3 ? 2.45 : .68)*curve)
-      root.rotation.y=mix(-.43,[.25,-.22,-.18,-.55,.23,-.35][i],intro)+yaw+.045*Math.sin(t*.64)-offset*.92
-      if(i===1)contact.visible=cue.pack.cycle<1.6 || cue.factory>0
+      const size=[.86,.78,.86,.86,.84,.86][i]*k
+      root.position.set(i*8-.68,-.35*(1-k)-(i===3 ? .68 : .12)*curve,-.48-(i===3 ? 2.45 : .68)*curve)
+      root.rotation.y=[0,-.22,-.18,-.55,.23,0][i]+yaw+.045*Math.sin(t*.64)-offset*.92
+      if(i===0 || i===5)root.rotation.y=yaw-offset*.92
       root.scale.setScalar(size)
       if(i===3){
         root.rotation.y+=.59*cue.connect+.12*cue.drawer.reach+.13*cue.drawer.open
@@ -248,17 +239,40 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
       contact.scale.set(size*(i===3 ? .74+.26*cue.net.reveal : 1),size,1)
       contact.material.opacity=i===3 ? 1-cue.net.lift*(1-cue.net.reveal) : 1
       contact.position.set(root.position.x,.006,root.position.z+(i===0?.55:0))
+      if((i===0 || i===5) && i===station-1 && f.weight){
+        if(pose){
+          mattia.worldToLocal(hand)
+          mattia.worldToLocal(opening)
+        }
+        const seat=root.localToWorld(second.set(f.seatX+f.backStep+.84*f.stand-.27*pose,i===0 ? .07*f.sit : 0,f.seatZ+.73*f.stand-.84*pose))
+        mattia.position.lerp(seat,f.approach)
+        const turn=root.rotation.y+f.yaw-2.37*pose+.96*cue.pack.lift-mattia.rotation.y
+        mattia.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*f.approach
+        if(pose){
+          const pickup=root.localToWorld(second.set(2.07,1.36,1.11))
+          const reach=cue.pack.grip*(1-cue.pack.lift)
+          grasp(1,pickup,reach)
+          mattia.localToWorld(hand).lerp(pickup,reach)
+          mattia.localToWorld(opening)
+        }
+        for(const side of [-1,1]){
+          const key=root.localToWorld(second.set((i===0 ? .4 : 1.28)-side*.25,1.42+.04*side*cue.study.tap,(i===0 ? .97 : 1.08)+side*.12))
+          grasp(side,key,f.keys)
+        }
+        if(coasting){
+          const deck=board.deck
+          mattia.worldToLocal(deck.position.set(runner+f.coast,1.28*deckHeight,1.54))
+          deck.quaternion.copy(mattia.quaternion).invert()
+        }
+        foot.position.x=mattia.position.x
+        foot.position.z=mattia.position.z
+      }
       if(i===2 && cue.station===3)eyewear(root,cue)
       tick(t,cue,hand,opening,second)
       if(i===3 && cue.drawer.reach)grasp(1,second,cue.drawer.reach)
     }
-    const depression=keyboard(still ? 0 : progress,mattia.position.x,ride>.5 ? board.tires : footPositions)
-    if(depression){
-      mattia.position.y-=depression*(1-.53*ride)
-      foot.position.y-=depression
-    }
     if(path.visible) {
-      path.material.opacity=(.18+.75*run)*(1-fall)*(onKeys || stage>=3 ? 1-smooth(run,0,.24) : 1)
+      path.material.opacity=(.18+.75*run)*(1-fall)*(rolling ? 1-smooth(run,0,.24) : 1)
       for(let j=0;j<path.count;j++){
         const x=(j-9)*.35-travel%.35
         const scale=1-smooth(Math.abs(x),2.16,3.21)

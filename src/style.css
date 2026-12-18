@@ -74,7 +74,7 @@ a:is(.go,.pdf,.github,header nav a[target])::after {
   mask:url(/arrow.svg) center/contain no-repeat;
 }
 a:is(.pdf,.github)::after { margin-left:4px }
-a:is(.github,.external,header nav a[target])::after { transform:rotate(-135deg) }
+a:is(.github,header nav a[target])::after { transform:rotate(-135deg) }
 a:is(.pdf,.github,header nav a[target])::after { background:var(--accent) }
 .go:hover { background: #b99fff; transform: translateY(-3px) }
 figure {
@@ -117,7 +117,6 @@ figcaption svg { width: 20px; height: 20px }
   header nav { gap: 16px; font-size: 14px }
   .brand { font-size: 17px; gap: 8px }
   .brand img { width: 39px }
-  #story { display: none }
   #lang { padding-left: 18px }
   body::before { background: radial-gradient(ellipse 80% 34% at 50% 70%, #182a42, transparent) }
   body::after { mask-image: radial-gradient(ellipse 68% 33% at 50% 70%, black, transparent) }
@@ -324,12 +323,6 @@ dd {margin:0}
 }
 
 .pdf, .github { white-space:nowrap }
-@media (max-width:350px) {
-  #oggi .go { padding-inline:10px; gap:6px }
-  #oggi .github::after {display:none}
-  #oggi :is(.github,.pdf) { margin-left:8px }
-}
-
 #studio ul { list-style:none; margin: .8em 0 0; padding:0 }
 #studio li::before { content:"–"; color:var(--accent); margin-right:.6em }
 #sviluppo dt { max-width:9ch }
@@ -347,9 +340,10 @@ dd {margin:0}
 .timeline a:focus-visible {outline-offset:-2px}
 .pdf, .github {display:inline-flex; align-items:center; min-height:32px; vertical-align:middle}
 .go {vertical-align:middle}
-#home .pdf, #oggi :is(.pdf,.github) {margin-top:clamp(22px,4.7svh,54px)}
+#home p:not(.role) {text-wrap:balance}
+#home .pdf {margin-top:clamp(22px,4.7svh,54px)}
 @media (max-width:900px) and (orientation:portrait), (max-width:700px), (max-height:620px) {
-  #home .pdf, #oggi :is(.pdf,.github) {margin-top:2svh}
+  #home .pdf {margin-top:2svh}
   .go {margin-top:2svh}
 }
 @media (orientation:landscape) and (max-height:620px) {
@@ -376,4 +370,25 @@ dd {margin:0}
   .pdf,.github {margin-left:8px}
   #server article > p {line-height:1.2}
   #server article dl {column-gap:6px}
+}
+
+#oggi p {max-width:34ch}
+.email {display:flex;align-items:center;width:fit-content;position:relative;margin:clamp(12px,3svh,32px) 0 16px;gap:4px}
+.email a {font-size:clamp(16px,1.55vw,26px);font-weight:600;color:var(--accent)}
+.email a:hover {text-decoration:underline;text-underline-offset:4px}
+#copy {width:40px;height:40px;color:var(--muted);border-radius:8px;pointer-events:auto}
+#copy:hover {background:#ffffff0d;color:var(--text)}
+#copy svg {vertical-align:middle}
+.email span {position:absolute;top:100%;right:0;font:500 12px var(--mono);color:var(--text)}
+#oggi .github {margin-left:0}
+#oggi :is(.github,.pdf) {min-height:40px}
+@media (max-height:740px) {
+  .email {margin:8px 0 12px}
+  .email a {font-size:clamp(14px,4.35vw,16px)}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .email {margin:0 0 4px}
+  .email a {font-size:14px}
+  .email span {top:85%}
+  #oggi :is(.github,.pdf) {min-height:32px}
 }

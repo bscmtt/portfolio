@@ -1,9 +1,9 @@
 # Mattia Boschini · Portfolio 3D
 
-Sette capitoli in italiano e inglese, dal primo PC all’amministrazione di sistemi.
-Il capitolo 02 unisce hardware e automazione. La caduta porta al capitolo 03, Informatica.
+Sei capitoli in italiano e inglese, dal primo PC all’amministrazione di sistemi.
+Il profilo si apre con il primo PC. Il capitolo 01 unisce hardware e automazione. La caduta porta al capitolo 02, Informatica.
 Il sito usa TypeScript, Three.js e Vite. I modelli e le texture sono generati nel browser.
-Se WebGL 2 non è disponibile vengono mostrate le sette viste statiche in `public/`.
+Se WebGL 2 non è disponibile vengono mostrate le sei viste statiche in `public/`.
 
 ## Sviluppo
 

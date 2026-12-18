@@ -1,6 +1,6 @@
 import type { Arrival } from './arrival'
 import * as T from 'three'
-import { Parts, label, lamp, rack } from './models'
+import { Parts, label, lamp, rack, computer, disks } from './models'
 import { print, texture } from './art'
 
 const ink='#152038', paper='#f6e8cd', violet='#7954ca', orange='#ff803d', steel='#99aec3'
@@ -8,7 +8,7 @@ const flat:[number,number,number]=[0,0,0]
 
 export function desk(host:T.Group){
   const m=new Parts()
-  const wood='#ca8552', brass='#ffb456'
+  const wood='#c18b62', brass='#ffb456'
   m.box(ink,[1.97,.086,.78],[2.04,1.115,1.54],.04)
   m.box(wood,[4.96,.17,2.52],[0,1.08,.12],.06)
   m.box('#75422e',[4.85,.1,2.43],[0,.96,.12],.03)
@@ -353,5 +353,124 @@ function arcade(host:T.Group){
     score.scale.setScalar(step(u,.75,.81))
     score.position.y=1.72+.45*step(u,.77,.94)
     ok.scale.setScalar(step(u,.82,.86))
+  }
+}
+
+// Both displays use local canvas textures. Reveal the terminal output as Mattia types.
+export function workstation(host:T.Group,retro=false){
+  const m=new Parts(), metal='#354158', shell='#181c2a', trim='#a383ff'
+  const wood='#c18b62'
+  m.box(wood,[5.28,.16,2.4],[0,1.12,.04],.065)
+  m.box('#754832',[5.18,.06,2.31],[0,1.025,.04],.02)
+  for(const x of [-2.28,2.28]){
+    m.box(metal,[.2,1.02,.37],[x,.54,0],.035)
+    m.box(shell,[.34,.1,2.03],[x,.06,.02],.035)
+  }
+  m.finish(host)
+  const chair=new T.Group()
+  host.add(chair)
+  m.drum(steel,.07,.53,[0,.31,0],flat)
+  for(let i=0;i<5;i++){
+    const a=2*Math.PI*i/5
+    m.box(metal,[.09,.075,.49],[.215*Math.sin(a),.13,.215*Math.cos(a)],.025,[0,a,0])
+    m.drum(shell,.075,.088,[.43*Math.sin(a),.075,.43*Math.cos(a)],[0,a,Math.PI/2])
+  }
+  m.box('#433469',[.94,.17,.85],[0,.51,0],.08)
+  m.box(metal,[.14,.91,.12],[0,.89,-.43],.04)
+  m.box('#302949',[.96,.79,.18],[0,1.14,-.47],.09,[-.12,0,0])
+  m.box(violet,[.66,.052,.04],[0,1.42,-.364],.02)
+  m.finish(chair)
+  const moveChair=(f:Arrival['finish'])=>{
+    chair.position.set(f.seatX-(retro ? 1.03 : .46)*f.stand,0,f.seatZ-.18*f.stand)
+    chair.rotation.y=f.yaw
+  }
+  if(retro){
+    const pc=new T.Group()
+    pc.scale.setScalar(.575)
+    pc.position.set(.31,1.2,-.25)
+    host.add(pc)
+    const boot=computer(pc),pack=disks(host)
+    return (t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3)=>{
+      moveChair(cue.finish)
+      boot(t,cue)
+      pack(t,cue,hand,opening)
+    }
+  }
+  m.box(ink,[3.43,.028,1.07],[.72,1.21,.65],.013)
+  // PC below the desktop, with two recessed fans.
+  m.box(shell,[.83,.96,1.7],[-1.64,.51,.27],.055)
+  for(const y of [.29,.7]){
+    m.drum(ink,.195,.04,[-1.64,y,1.13])
+    m.add(new T.TorusGeometry(.164,.019,8,32),trim,[-1.64,y,1.16])
+    m.drum(metal,.066,.032,[-1.64,y,1.16])
+  }
+  m.box(orange,[.09,.025,.02],[-1.36,.91,1.13])
+  // Compact keyboard, mouse and wrist rest.
+  m.box(metal,[1.52,.066,.56],[1.12,1.254,.86],.03)
+  for(let j=0;j<4;j++)for(let i=0;i<13;i++){
+    if(j===3 && i>2 && i<10)continue
+    m.box(i===0&&j===0?orange:i===12||j===3?violet:steel,[.097,.05,.098],[.46+i*.11,1.31,.68+j*.118],.012)
+  }
+  m.box(trim,[.75,.05,.098],[1.12,1.31,1.034],.02)
+  m.box('#b6c4d6',[.26,.14,.4],[2.16,1.29,.82],.065)
+  m.box(ink,[.035,.04,.09],[2.16,1.35,.74],.01)
+  // Headphones on their stand at the left of the desk.
+  m.drum(metal,.23,.05,[-2.15,1.23,.66],flat)
+  m.drum(steel,.038,.86,[-2.15,1.66,.66],flat)
+  m.wire(shell,[[-2.52,1.68,.66],[-2.45,2.02,.66],[-2.15,2.15,.66],[-1.85,2.02,.66],[-1.78,1.68,.66]],.06)
+  for(const side of [-1,1]){
+    m.drum(shell,.206,.16,[-2.15+.32*side,1.65,.66],[0,0,Math.PI/2])
+    m.drum(violet,.16,.06,[-2.15+.41*side,1.65,.66],[0,0,Math.PI/2])
+  }
+  m.finish(host)
+  const screens=[-1,1].map(side=>{
+    const monitor=new T.Group()
+    host.add(monitor)
+    monitor.position.set(side*1.25,2.37,-.59)
+    monitor.rotation.y=-side*.22
+    m.box(shell,[2.52,1.54,.12],flat,.05)
+    m.box(metal,[.15,.61,.14],[0,-.85,-.055],.02)
+    m.box(metal,[.9,.05,.54],[0,-1.145,.01],.02)
+    m.box(orange,[.07,.022,.014],[1.1,-.737,.06])
+    m.finish(monitor)
+    const panel=label(monitor,texture(g=>{
+      g.fillStyle=side<0?'#10192c':'#1a1b30'
+      g.fillRect(0,0,640,360)
+      g.fillStyle='#384563'
+      g.fillRect(0,0,640,44)
+      for(const [i,c] of [orange,'#ffd392',trim].entries()){
+        g.fillStyle=c
+        g.beginPath(); g.arc(24+i*24,22,6,0,2*Math.PI); g.fill()
+      }
+      g.font='bold 22px monospace'
+      g.fillStyle=paper
+      g.fillText(side<0?'shell':'server.js',266,30)
+      const rows=side<0?['$ nginx -t','  syntax is ok','  test is successful','','$ docker compose up -d','  web     running','  api     running']:['import express from "express"','','const app = express()','app.get("/health", (_, res) => {','  res.sendStatus(200)','})','app.listen(3000)']
+      rows.forEach((line,i)=>{
+        g.fillStyle=side<0?(line.startsWith('$')?'#ffc68b':'#83e3cc'):[trim,steel,'#ffb17a','#bcb0ff','#82ded3',paper,'#ffb17a'][i]
+        g.fillText(line,28,87+i*39)
+      })
+    },640,360),2.39,1.375,[0,.02,.063])
+    return panel
+  })
+  // Uncover the command as it is typed, then reveal both service states.
+  const covers=[0,1,2].map(i=>{
+    const row=new T.Mesh(new T.PlaneGeometry(2.3,.15),new T.MeshBasicMaterial({color:'#10192c'}))
+    row.position.set(0,-.21-i*.149,.005)
+    screens[0].add(row)
+    return row
+  })
+  return (_t:number,cue:Arrival)=>{
+    const f=cue.finish
+    moveChair(f)
+    screens.forEach((panel,i)=>panel.material.color.setScalar(.016+.984*T.MathUtils.smoothstep(f.power,i*.2,.8+i*.2)))
+    covers.forEach((row,i)=>{
+      row.material.color.set('#10192c').multiplyScalar(screens[0].material.color.r)
+      row.visible=f.power>0 && f.output<[.8,.89,.98][i]
+      if(!i){
+        row.scale.x=1-Math.floor(f.output*28)*.0215
+        row.position.x=1.15*(1-row.scale.x)
+      }
+    })
   }
 }

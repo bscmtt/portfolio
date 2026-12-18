@@ -37,7 +37,7 @@ try {
   const desktop=await open(1440,900,true)
   assert.equal(await desktop.locator('#startup').count(),0)
   if(render)await desktop.addStyleTag({content:'figure {width: 1080px;height: 932px}'})
-  for(const [i,name] of ['pc','desktop','line','books','rack','code','mac'].entries()){
+  for(const [i,name] of ['pc','line','books','rack','code','mac'].entries()){
     await chapter(desktop,i)
     if(render) {
       const data=await desktop.locator('canvas').evaluate(el=>el.toDataURL('image/webp',.94))
@@ -46,8 +46,12 @@ try {
   }
   assert.equal(await desktop.locator('#oggi h2').innerText(),'Lavoriamo insieme?')
   assert.deepEqual(await desktop.locator('section').evaluateAll(nodes=>nodes.map(el=>el.id)),
-    ['home','pc','codice','studio','server','sviluppo','oggi'])
+    ['home','codice','studio','server','sviluppo','oggi'])
   assert.equal(await desktop.locator('#view').getAttribute('data-arrival'),'')
+  await desktop.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}}))
+  await desktop.getByRole('button',{name:'Copia email'}).click()
+  assert.equal(await desktop.evaluate(()=>window.copied),await desktop.locator('.email a').textContent())
+  assert.equal(await desktop.locator('.email [role=status]').textContent(),'Copiata')
   await desktop.keyboard.press('ArrowLeft')
   await desktop.waitForSelector('a[aria-current][href="#sviluppo"]')
   await desktop.click('#lang')
@@ -60,9 +64,11 @@ try {
   await desktop.keyboard.press('Tab')
   assert.equal(await desktop.locator(':focus').getAttribute('href'),'#home')
   assert.equal(await desktop.locator('section.active').getAttribute('id'),'server')
-  assert.equal(await desktop.locator('.timeline a').count(),7)
+  assert.equal(await desktop.locator('.timeline a').count(),6)
   assert.equal(await desktop.locator('#home .pdf').getAttribute('href'),'/Mattia-Boschini-EN.pdf')
   assert.match(await desktop.locator('#sviluppo').innerText(),/ComfortAI/)
+  await desktop.goto(base+'#pc')
+  await desktop.waitForURL('**/#home')
   await desktop.goto(base+'#automazione')
   await desktop.waitForURL('**/#codice')
   await desktop.waitForSelector('#codice.active')
@@ -75,9 +81,9 @@ try {
   await desktop.close()
   if(!render)for(const [w,h] of [[1440,900],[1024,768],[768,1024],[390,844],[360,740],[320,568],[844,390],[640,360],[360,760],[568,320]]) {
     const page=await open(w,h)
-    for(let j=0;j<14;j++){
-      if(j===7)await page.click('#lang')
-      const i=j%7
+    for(let j=0;j<12;j++){
+      if(j===6)await page.click('#lang')
+      const i=j%6
       await chapter(page,i)
       const bounds=await page.evaluate(i=>{
         const rect=sel=>document.querySelector(sel).getBoundingClientRect()
@@ -87,7 +93,7 @@ try {
           view.left<text.right-2 ? view.top-text.bottom : 100,innerWidth-document.documentElement.scrollWidth]
       },i)
       if(Math.min(...bounds)<-1)errors.push([w,h,j,bounds])
-      if(j<7 && (w===390 || w===320))await page.screenshot({path:'/private/tmp/mattia-'+w+'-'+i+'.png'})
+      if(j<6 && (w===390 || w===320))await page.screenshot({path:'/private/tmp/mattia-'+w+'-'+i+'.png'})
     }
     await page.close()
   }
@@ -107,7 +113,6 @@ try {
     await boot.close()
     const mobile=await open(390,844,true)
     await mobile.emulateMedia({reducedMotion:'no-preference'})
-    await mobile.tap('#home .go')
     await mobile.waitForSelector('#view[data-arrival="1"]')
     const before=Date.now()
     const touch=await mobile.context().newCDPSession(mobile)
@@ -137,9 +142,6 @@ try {
     const page=await open(1160,780,true)
     await page.emulateMedia({reducedMotion:'no-preference'})
     await page.click('#home .go')
-    await page.waitForSelector('#pc.active')
-    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pc article')).opacity==='1')
-    await page.click('.timeline a[href="#codice"]')
     await page.waitForSelector('#view[data-arrival="2"]')
     await page.waitForSelector('#codice.active')
     await page.mouse.wheel(0,1250)
@@ -160,11 +162,11 @@ try {
         await page.screenshot({path:'/private/tmp/mattia-action-'+id+'.png'})
       }
     }
-    const waveStarted=Date.now()
+    const finishStarted=Date.now()
     await page.waitForSelector('#oggi.active',{timeout:14000})
     await page.waitForFunction(()=>getComputedStyle(document.querySelector('#oggi article')).opacity==='1')
     await page.waitForSelector('#view[data-arrival=""]',{timeout:14000})
-    assert.ok(Date.now()-waveStarted>5600)
+    assert.ok(Date.now()-finishStarted>5600)
     await page.waitForTimeout(350)
     assert.equal(await page.locator('#view').getAttribute('data-arrival'),'')
     await page.click('.brand')
