@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b101c">
+  <title>Mattia Boschini · Sistemistica e sviluppo software</title>
+  <meta name="description" content="Mattia Boschini, studente di Informatica a Ferrara. Progetti di sviluppo web, server Linux e infrastrutture web.">
+  <link rel="icon" href="/mark.svg?v=mb-unito">
+  <link rel="preload" as="image" href="/mark.svg?v=mb-unito">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="startup" aria-hidden="true">
+    <div class="boot-machine">
+      <svg viewBox="0 0 260 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shell" x2="0" y2="1">
+            <stop stop-color="#fff5dc"/><stop offset="1" stop-color="#bcb6a6"/>
+          </linearGradient>
+          <linearGradient id="bevel" x2="0" y2="1">
+            <stop stop-color="#706f68"/><stop offset="1" stop-color="#eee8d7"/>
+          </linearGradient>
+          <radialGradient id="glass">
+            <stop stop-color="#264465"/><stop offset="1" stop-color="#101c2c"/>
+          </radialGradient>
+          <pattern id="keys" width="10" height="6" patternUnits="userSpaceOnUse">
+            <rect width="8.5" height="4.7" rx="1" fill="#ece6d6"/>
+          </pattern>
+        </defs>
+        <ellipse cx="130" cy="174" rx="124" ry="12" fill="#020713" opacity=".52"/>
+        <path d="M93 130h74v23H93z" fill="#938f86"/>
+        <rect x="69" y="146" width="122" height="12" rx="4" fill="url(#shell)"/>
+        <rect x="43" y="11" width="174" height="130" rx="11" fill="#857f75"/>
+        <rect x="43" y="7" width="174" height="130" rx="11" fill="url(#shell)"/>
+        <rect x="53" y="16" width="154" height="105" rx="9" fill="url(#bevel)"/>
+        <rect x="58" y="20" width="144" height="96" rx="8" fill="#060c16"/>
+        <rect class="phosphor" x="59" y="21" width="142" height="94" rx="8" fill="url(#glass)"/>
+        <path d="M64 37q0-11 12-11h80l-87 9-5 33z" fill="#fff" opacity=".08"/>
+        <path d="M56 128h28m81 0h8m3 0h8" stroke="#79786f" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="197" cy="128" r="3" fill="#ff803d"/>
+        <path d="M38 156h180l7 21q0 4-5 4H36q-5 0-5-4z" fill="#928d82"/>
+        <path d="M39 154h178l7 20H32z" fill="#c6bfaf"/>
+        <path d="M44 156h168l5 16H39z" fill="#88867e"/>
+        <path d="M44 156h168l5 16H39z" fill="url(#keys)"/>
+        <path d="M90 168h68v4H90z" fill="#f3edda"/>
+        <path d="M44 156h8v5h-9z" fill="#ff803d"/>
+      </svg>
+      <div class="boot-screen">
+        <img src="/mark.svg?v=mb-unito" alt="" width="49" height="32">
+        <div class="boot-track"><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <a class="brand" href="#home"><img src="/mark.svg?v=mb-unito" width="49" height="32" alt="">bscmtt</a>
+    <nav>
+      <a href="#pc" id="story">Percorso</a>
+      <a id="projects" href="#server">Progetti</a>
+      <a href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
+      <a id="contact" href="#oggi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span data-en="Contact">Contatti</span></a>
+      <button id="lang" lang="en" aria-label="English">EN</button>
+    </nav>
+  </header>
+  <figure>
+    <div id="view">
+      <img class="fallback" src="/pc.webp" alt="">
+    </div>
+    <figcaption>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 10V7L4 11l5 4v-3m-4-1C-5 24 31 18 20 9M12 5h4v4"/></svg>
+      <span>Trascina per ruotare</span>
+    </figcaption>
+  </figure>
+  <main>
+    <section id="home"><article>
+      <h1>Mattia Boschini</h1>
+      <p class="role" data-en="Systems administration &amp; software development">Sistemistica e sviluppo software</p>
+      <p data-en="I spent three years in industrial automation. Today I study computer science and manage Linux infrastructure for two projects I co-founded.">Tre anni nell’automazione industriale. Oggi studio Informatica e gestisco le infrastrutture Linux di due progetti che ho cofondato.</p>
+      <a class="go" href="#pc" data-en="My story">Il mio percorso</a>
+      <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Profile PDF">Profilo PDF</a>
+    </article></section>
+    <section id="pc"><article>
+      <h2 data-en="My first PC">Il primo PC</h2>
+      <p class="lead" data-en="I was 12. It ran Windows XP.">Io avevo 12 anni. Lui, Windows XP.</p>
+      <p data-en="I started by editing game configuration files, experimenting with physics and how objects behaved.">Ho iniziato modificando i file di configurazione dei videogiochi, sperimentando con la fisica e il comportamento degli oggetti.</p>
+      <p data-en="Then came my first scripts and HTML pages.">Poi i primi script e le prime pagine HTML.</p>
+    </article></section>
+    <section id="codice"><article>
+      <h2 data-en="Automation">Automazione</h2>
+      <p class="lead" data-en="Diploma in electromechanics.">Diploma in elettromeccanica.</p>
+      <p data-en="Three years as a technician at an automated logistics facility.">Tre anni come tecnico in un impianto logistico automatizzato.</p>
+      <p data-en="Fault diagnosis, maintenance and production line configuration.">Diagnosi dei guasti, manutenzione e configurazione dei parametri di linea.</p>
+      <p class="aside" data-en="In my spare time, I built PCs, repaired hardware and recovered data.">Nel tempo libero, assemblaggio di PC, riparazioni hardware e recupero dati.</p>
+    </article></section>
+    <section id="studio"><article>
+      <h2 data-en="Computer science">Informatica</h2>
+      <p data-en="Working at the facility rekindled my interest in software, so I decided to return to education.">Lavorando sull’impianto ho ritrovato l’interesse per il software e ho deciso di riprendere gli studi.</p>
+      <p class="study" data-en="University of Ferrara · Year 3">Università di Ferrara · Terzo anno</p>
+      <ul class="aside">
+        <li data-en="Programming — C, Java, Python">Programmazione — C, Java, Python</li>
+        <li data-en="Algorithms and data structures">Algoritmi e strutture dati</li>
+        <li data-en="Databases and networks">Basi di dati e reti</li>
+      </ul>
+    </article></section>
+    <section id="server"><article>
+      <h2 data-en="Systems &amp; web infrastructure">Sistemistica e infrastrutture web</h2>
+      <p><strong data-en="Co-founder of ComforTables and Dental.">Cofondatore di ComforTables e Dental.</strong></p>
+      <p data-en="We build management software for restaurants and dental practices. I manage Linux infrastructure, web services and server security.">Due gestionali dedicati alla ristorazione e agli studi dentistici. Mi occupo delle infrastrutture Linux, dei servizi web e della sicurezza dei server.</p>
+      <dl>
+        <dt data-en="Systems">Sistemi</dt><dd data-en="Linux, VPS, virtualization, Docker">Linux, VPS, virtualizzazione, Docker</dd>
+        <dt>Hosting</dt><dd data-en="Nginx, Plesk, virtual hosts, DNS and TLS">Nginx, Plesk, virtual host, DNS e TLS</dd>
+        <dt data-en="Security">Sicurezza</dt><dd data-en="SSH, permissions, firewalls">SSH, permessi, firewall</dd>
+        <dt data-en="Ops">Gestione</dt><dd data-en="Monitoring and backups">Monitoraggio e backup</dd>
+      </dl>
+      <p class="aside" data-en="Ongoing collaboration with InVisonTech Group Srl.">Collaborazione in corso con InVisonTech Group Srl.</p>
+    </article></section>
+    <section id="sviluppo"><article>
+      <h2 data-en="Software and AI">Sviluppo e AI</h2>
+      <p data-en="I build web applications and integrate AI models into my projects.">Sviluppo applicazioni web e integro modelli di intelligenza artificiale nei miei progetti.</p>
+      <dl>
+        <dt>Web</dt><dd data-en="JavaScript, Vue, Strapi, APIs">JavaScript, Vue, Strapi, API</dd>
+        <dt data-en="Local AI">AI locale</dt><dd data-en="Ollama, OCR, document processing">Ollama, OCR, elaborazione documentale</dd>
+        <dt data-en="AI-assisted development">Sviluppo assistito</dt><dd data-en="Codex, Claude Code, code review and testing">Codex, Claude Code, revisione e test</dd>
+      </dl>
+      <p class="aside" data-en="In ComfortAI, I work on automating the extraction and structuring of data from documents.">In ComfortAI lavoro sull’estrazione e sulla strutturazione automatica dei dati dai documenti.</p>
+    </article></section>
+    <section id="oggi"><article>
+      <h2><span data-en="Let’s work together">Lavoriamo insieme</span><span class="question" data-en=".">?</span></h2>
+      <p data-en="Have a project in mind? Let’s talk.">Hai un progetto in mente? Parliamone.</p>
+      <a class="go external" href="mailto:mattia.boschini25@gmail.com" data-en="Email me">Scrivimi</a>
+      <a class="github" href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Profile PDF">Profilo PDF</a>
+    </article></section>
+  </main>
+  <nav class="timeline" aria-label="Capitoli">
+    <a href="#home" aria-current="step"><b>00</b><span data-en="Profile">Profilo</span></a>
+    <a href="#pc"><b>01</b><span data-en="First PC">Primo PC</span></a>
+    <a href="#codice"><b>02</b><span data-en="Automation">Automazione</span></a>
+    <a href="#studio"><b>03</b><span data-en="Computer science">Informatica</span></a>
+    <a href="#server"><b>04</b><span data-en="Web infrastructure">Sistemi web</span></a>
+    <a href="#sviluppo"><b>05</b><span data-en="Software and AI">Sviluppo e AI</span></a>
+    <a href="#oggi"><b>06</b><span data-en="Contact">Contatti</span></a>
+  </nav>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

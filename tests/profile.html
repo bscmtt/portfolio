@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1012">
+  <title>Mattia Boschini · Sistemistica e sviluppo software</title>
+  <meta name="description" content="Tecnico di automazione e studente di Informatica a Ferrara. Progetti di Mattia Boschini su server Linux, infrastrutture web e sviluppo software.">
+  <link rel="icon" href="/mark.svg?v=mb-unito">
+  <link rel="stylesheet" href="./profile.css">
+</head>
+<body>
+  <main>
+    <section id="home"><article>
+      <small data-en="Systems administration & software development">Sistemistica e sviluppo software</small>
+      <h1>Mattia <br>Boschini</h1>
+      <p data-en="I spent three years in industrial automation. Today I study computer science and manage Linux infrastructure for two projects I co-founded.">Tre anni nell’automazione industriale. Oggi studio Informatica e gestisco le infrastrutture Linux di due progetti che ho cofondato.</p>
+      <address><a href="mailto:mattia.boschini25@gmail.com">mattia.boschini25@gmail.com</a><a href="https://github.com/bscmtt">GitHub ↗</a></address>
+    </article></section>
+    <section><article>
+      <small>ComforTables · Dental</small>
+      <h2 data-en="Systems">Sistemistica</h2>
+      <p data-en="I co-founded both projects and manage their Linux servers, monitoring and backups.">Sono cofondatore di entrambi i progetti e ne gestisco i server Linux, il monitoraggio e i backup.</p>
+      <div><span data-en="VPS and virtual machines">VPS e macchine virtuali</span><span data-en="Docker containers">Container Docker</span><span data-en="Plesk and Bash">Plesk e Bash</span></div></article></section>
+    <section><article>
+      <small data-en="Web hosting">Hosting web</small>
+      <h2 data-en="Web infrastructure">Infrastrutture web</h2>
+      <p data-en="I configure virtual hosts, access permissions and firewall rules. I also work with InVisonTech Group Srl.">Configuro virtual host, permessi di accesso e regole firewall. Collaboro con InVisonTech Group Srl.</p>
+      <div><span data-en="SSH">SSH</span><span data-en="DNS and TLS certificates">DNS e certificati TLS</span><span data-en="Nginx reverse proxies">Reverse proxy con Nginx</span></div></article></section>
+    <section><article>
+      <small>ComfortAI</small>
+      <h2 data-en="Software and AI">Sviluppo e AI</h2>
+      <p data-en="I build web applications with Vue and Strapi. In ComfortAI, I turn documents into structured data using OCR and AI models running locally with Ollama.">Sviluppo applicazioni web con Vue e Strapi. In ComfortAI trasformo documenti in dati strutturati usando OCR e modelli AI in locale con Ollama.</p>
+      <div><span>JavaScript</span><span data-en="Development and testing with Codex and Claude Code">Sviluppo e test con Codex e Claude Code</span><span data-en="Git, code review and data validation">Git, revisione del codice e verifica dei dati</span></div></article></section>
+    <section><article>
+      <small data-en="Personal experience">Esperienza personale</small>
+      <h2>Hardware</h2>
+      <p data-en="For years, I’ve built and repaired devices for friends and family.">Per anni ho assemblato e riparato dispositivi per amici e familiari.</p>
+      <div><span data-en="PC assembly and workstation cabling">Assemblaggio PC e cablaggio postazioni</span><span data-en="Laptop and smartphone repairs">Riparazione di notebook e smartphone</span><span data-en="Hard drive data recovery">Recupero dati da dischi rigidi</span></div></article></section>
+    <section><article>
+      <small data-en="Education and experience">Formazione ed esperienza</small>
+      <h2 data-en="Background">Percorso</h2>
+      <p data-en="Configuring an automated logistics system brought me back to computer science.">Lavorando sui parametri di un impianto logistico automatizzato mi sono riavvicinato all’informatica.</p>
+      <div><span data-en="Diploma in electromechanics">Diploma in elettromeccanica</span><span data-en="Three years as an automation technician">Tre anni come tecnico di automazione</span><span data-en="University of Ferrara · Computer science, year 3">Università di Ferrara · Informatica, terzo anno</span><span>C, Java, Python, SQL</span></div></article></section>
+    <section><article>
+      <small data-en="Contact">Contatti</small>
+      <h2 data-en="Collaboration">Collaborazioni</h2>
+      <p data-en="Have a project in mind? Let’s talk.">Hai un progetto in mente? Parliamone.</p>
+      <div><span data-en="Native Italian">Italiano madrelingua</span><span data-en="Intermediate technical and spoken English">Inglese intermedio, tecnico e parlato</span></div></article></section>
+  </main>
+  <script>
+    if(location.search==='?en'){
+      document.documentElement.lang='en'
+      document.title='Mattia Boschini · Systems administration and software development'
+      document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset.en)
+    }
+  </script>
+</body></html>
