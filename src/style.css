@@ -8,7 +8,7 @@
   --signature: #ff803d;
   --text: #f5f4ed;
   --muted: #a7b3c7;
-  --line: #ffffff24;
+  --line: #ffffff1a;
   --mono: 'IBM Plex Mono', monospace;
   --edge: max(6.6vw, (100vw - 1500px) / 2);
   background: var(--bg);
@@ -21,11 +21,11 @@
 body, figure, h1, h2, p { margin: 0 }
 body::before, body::after {
   content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background: radial-gradient(ellipse 52% 72% at 73% 48%, #223d62 0%, #131f35 49%, transparent 90%);
+  background: radial-gradient(ellipse 52% 72% at 73% 48%, #192b43 0%, #111c2c 49%, transparent 90%);
 }
 body::after {
   z-index: -1;
-  background: radial-gradient(#8aade03d 0.8px, transparent 1px) center / 22px 22px;
+  background: radial-gradient(#8aade023 0.8px, transparent 1px) center / 24px 24px;
   mask-image: radial-gradient(ellipse 50% 66% at 72% 49%, black 25%, transparent);
 }
 button, a { color: inherit; text-decoration: none; font: inherit; transition: color .2s, background .2s, transform .2s }
@@ -40,11 +40,11 @@ header {
   border-bottom: 1px solid var(--line);
 }
 .brand, header nav { display: flex; align-items: center }
-.brand { font: 500 21px var(--mono); letter-spacing: -.06em; gap: 14px }
+.brand { font: 500 21px var(--mono); letter-spacing: -.02em; gap: 12px }
 .brand img { width: 49px; height: auto }
 header nav { gap: clamp(22px, 3.4vw, 65px); font-weight: 500 }
-header nav span { color: var(--accent); font-size: 19px }
-#lang { font: 500 14px var(--mono); border-left: 1px solid #ffffff40; padding: 3px 0 3px 2vw }
+header nav a { display:inline-flex; align-items:center; gap:4px; min-height:32px }
+#lang { font: 500 14px var(--mono); border-left: 1px solid #ffffff40; padding: 8px 0 8px 2vw; min-width:32px }
 #contact { display:none; align-items:center; gap:8px; min-height:44px }
 #contact svg { color:var(--accent) }
 #contact span { color:inherit; font-size:inherit }
@@ -57,19 +57,25 @@ section {
 }
 article { width: 42%; max-width: 610px }
 figcaption, .timeline { font: 500 13px/1.5 var(--mono) }
-h1, h2 { font-weight: 650; letter-spacing: -.078em; line-height: .96; margin: .15em 0 .23em -.055em }
+h1, h2 { font-weight: 600; letter-spacing: -.06em; line-height: 1; margin: .15em 0 .23em -.055em }
 h1 { font-size: clamp(82px, min(8.5vw, 14svh), 144px) }
 h2 { font-size: clamp(55px, min(6.25vw, 11svh), 108px); margin-block: .32em }
 h1::after, h2::after { display: inline-block; content: ''; width: .128em; height: .128em; margin-left: .07em; background: var(--signature) }
-p { font-size: clamp(18px, 1.53vw, 25px); color: #c1ccdc; line-height: 1.55; max-width: 36ch; letter-spacing: -.018em; text-wrap: pretty }
+p { font-size: clamp(18px, 1.53vw, 25px); color: #c1ccdc; line-height: 1.55; max-width: 36ch; text-wrap: pretty }
 p + p { margin-top: .65em }
 .go {
-  margin-top: clamp(22px, 4.7svh, 54px); display: inline-flex; gap: 28px;
-  background: var(--accent); color: #111622; align-items: center; padding: 0 25px;
-  height: 56px; border-radius: 6px; font-size: 17px; font-weight: 700; letter-spacing: -.025em;
+  margin-top: clamp(22px, 4.7svh, 54px); display: inline-flex; gap: 20px;
+  background: var(--accent); color: #111622; align-items: center; padding: 0 24px;
+  height: 56px; border-radius: 8px; font-size: 17px; font-weight: 600;
 }
-.go::after { content: '↓'; font-size: 24px; font-weight: 500 }
-.external::after { content: '↗' }
+a:is(.go,.pdf,.github,header nav a[target])::after {
+  content:""; display:inline-block; width:16px; height:16px;
+  background:currentColor; vertical-align:middle;
+  mask:url(/arrow.svg) center/contain no-repeat;
+}
+a:is(.pdf,.github)::after { margin-left:4px }
+a:is(.github,.external,header nav a[target])::after { transform:rotate(-135deg) }
+a:is(.pdf,.github,header nav a[target])::after { background:var(--accent) }
 .go:hover { background: #b99fff; transform: translateY(-3px) }
 figure {
   position: fixed; right: calc(var(--edge) - 3vw); width: min(53vw, 925px);
@@ -79,16 +85,16 @@ figure {
 canvas, .fallback { width: 100%; height: 100%; object-fit: contain; display: block; position: absolute; inset: 0 }
 canvas { cursor: grab; opacity: 0 }
 canvas:active { cursor: grabbing }
-figcaption { visibility: hidden; color: var(--muted); justify-self: center; display:flex; gap: 9px; align-items: center; font-size: 12px }
+figcaption { visibility: hidden; color: var(--muted); justify-self: center; display:flex; gap: 8px; align-items: center; font-size: 12px }
 figcaption svg { width: 20px; height: 20px }
 .ready figcaption { visibility: visible }
 .ready canvas { opacity: 1 }
 .ready .fallback { visibility: hidden }
 .timeline { bottom: 0; height: clamp(78px, 11svh, 122px); color: var(--muted) }
-.timeline a { flex: 1; position: relative; display: flex; gap: 12px; align-items: baseline; padding-top: 22px; border-top: 1px solid #435069 }
+.timeline a { flex: 1; position: relative; display: flex; gap: 12px; align-items: baseline; padding-top: 20px; border-top: 1px solid #435069 }
 .timeline a::before { content: ''; width: 7px; height: 7px; position: absolute; top: -4px; background: #74839b }
 .timeline a[aria-current] { border-color: var(--accent); color: var(--text) }
-.timeline a[aria-current]::before { background: var(--signature); box-shadow: 0 0 12px #ff803d77 }
+.timeline a[aria-current]::before { background: var(--signature); transform:scale(1.25) }
 .timeline a:hover, .timeline a[aria-current] b { color: var(--accent) }
 .timeline b { font-size: 12px; font-weight: 500 }
 .timeline span { font-family: 'Space Grotesk Variable', sans-serif; font-size: 16px; font-weight: 600 }
@@ -96,33 +102,33 @@ figcaption svg { width: 20px; height: 20px }
 .js article { opacity: var(--visible, 0); transform: translateY(var(--shift, 0)) }
 .js .active article a { pointer-events: auto }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes reveal { from { opacity: 0; transform: translateY(18px) } }
-  @keyframes boot { from { opacity: .3; transform: translateY(12px) scale(.93) } }
-  #home :is(h1,p,a) { animation: reveal .6s cubic-bezier(.16,1,.3,1) backwards }
+  @keyframes reveal { from { opacity: 0; transform: translateY(8px) } }
+
+  #home :is(h1,p,a) { animation: reveal .38s cubic-bezier(.16,1,.3,1) backwards }
   #home h1 { animation-delay: .08s }
   #home p { animation-delay: .16s }
   #home .go { animation-delay: .24s }
-  figure { animation: boot .78s cubic-bezier(.16,1,.3,1) backwards }
+
 }
 .js section:first-child article { opacity: var(--visible, 1) }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 700px) {
   :root { --edge: 6vw }
   header { height: 8svh; min-height: 50px }
-  header nav { gap: 19px; font-size: 14px }
-  .brand { font-size: 17px; gap: 9px }
+  header nav { gap: 16px; font-size: 14px }
+  .brand { font-size: 17px; gap: 8px }
   .brand img { width: 39px }
   #story { display: none }
   #lang { padding-left: 18px }
-  body::before { background: radial-gradient(ellipse 80% 34% at 50% 70%, #213958, transparent) }
+  body::before { background: radial-gradient(ellipse 80% 34% at 50% 70%, #182a42, transparent) }
   body::after { mask-image: radial-gradient(ellipse 68% 33% at 50% 70%, black, transparent) }
-  section { padding-block: 11svh 46svh; align-items: center }
+  section { padding-block: 10svh 46svh; align-items: center }
   article { width: 100%; max-width: 640px; margin: auto }
   h1 { font-size: min(15vw, 7.7svh); margin-block: .11em .13em }
   h2 { font-size: min(12vw, 6svh); margin-block: .23em }
   p { font-size: clamp(15px, min(4.1vw, 2.1svh), 21px); line-height: 1.4; max-width: 53ch }
-  .go { font-size: 14px; height: 42px; margin-top: 2svh; padding-inline: 16px; gap: 18px }
-  .go::after { font-size: 20px }
-  figure { right: 0; top: 53svh; width: 100%; height: 37svh; display: block }
+  .go { font-size: 14px; height: 44px; margin-top: 2svh; padding-inline: 16px; gap: 16px }
+
+  figure { right: 0; top: 56svh; width: 100%; height: 35svh; display: block }
   #view { height: 100% }
   figcaption { display: none }
   .timeline { height: 7.5svh; min-height: 45px }
@@ -135,21 +141,21 @@ figcaption svg { width: 20px; height: 20px }
   section { padding-block: 11svh 40svh }
   figure { top: 60svh; height: 32svh }
   p { font-size: 14px }
-  .go { height: 36px; margin-top: 10px }
+  .go { height: 40px; margin-top: 12px }
 }
 @media (orientation: landscape) and (max-height: 620px) {
   header { height: 13svh; min-height: 40px }
   .timeline { min-height: 35px; height: 12svh }
   .timeline a { padding-top: 5px }
   section { padding-block: 16svh 14svh }
-  article { width: 49%; max-width: none }
+  article { width: 49%; max-width: none; margin:0 }
   figure { display: block; top: 15svh; height: 70svh; width: 45vw; right: 2vw }
   #view { height: 100% }
   figcaption { display: none }
   h1 { font-size: 11svh }
   h2 { font-size: 8.5svh }
   p { font-size: clamp(12px, 2.85svh, 16px); line-height: 1.32; max-width: 50ch }
-  .go { height: 32px; margin-top: 10px; font-size: 13px }
+  .go { height: 36px; margin-top: 10px; font-size: 13px }
   .timeline span { font-size: 12px }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -173,7 +179,7 @@ h1 { max-width: 6.5ch; font-size: clamp(48px,min(8.5vw,14svh),144px) }
 @media (max-width:1000px), (max-height:620px) {
   .timeline a, .timeline a:nth-child(4) { display:flex; flex:1; gap:0 }
   .timeline a:not([aria-current]) span { position:absolute; clip-path:inset(50%); width:1px; overflow:hidden }
-  .timeline a, .timeline a:nth-child(4) { min-width:0; align-items:center; padding-top:6px }
+  .timeline a, .timeline a:nth-child(4) { min-width:0; align-items:center; padding-top:8px }
   .timeline a::before { left:calc(50% - 3.5px) }
   .timeline b { font-size:12px }
   .timeline span { font-size:12px; white-space:nowrap; pointer-events:none }
@@ -189,8 +195,7 @@ h1 { max-width: 6.5ch; font-size: clamp(48px,min(8.5vw,14svh),144px) }
 
 
 .pdf, .github { margin-left:clamp(12px,2vw,32px);font-size:clamp(13px,1.1vw,17px);font-weight:600 }
-.pdf::after { content:' ↓';color:var(--accent) }
-.github::after { content:" ↗";color:var(--accent) }
+
 .pdf:hover, .github:hover { color:var(--accent) }
 #codice h2, #menu h2, #oggi h2, #studio h2 { font-size:min(5.1vw,9svh) }
 @media (orientation:portrait) {
@@ -206,6 +211,7 @@ section[id] article h2 { font-size:min(5.15vw,9svh) }
 
 #oggi h2::after { content:none }
 html[lang=it] #oggi .question {
+  display:inline-block;
   color:transparent;
   background:linear-gradient(to top,var(--signature) 0 29%,var(--text) 29%);
   background-clip:text;
@@ -213,10 +219,10 @@ html[lang=it] #oggi .question {
 html[lang=en] #oggi .question {color:var(--signature)}
 @media (forced-colors:active) { html[lang] #oggi .question { color:CanvasText } }
 @media (prefers-reduced-motion:no-preference) {
-  @keyframes punctuation-pulse { 40% { filter:drop-shadow(0 .035em .05em #ff803d99) } }
+  @keyframes punctuation-pulse { 40% { transform:translateY(-2px) } }
   body:has(#view[data-arrival="6"]) #oggi.active .question { animation:punctuation-pulse .48s ease-out .12s }
   @keyframes signature-pulse {
-    40% { transform:scale(1.24); box-shadow:0 0 .14em #ff803d99 }
+    40% { transform:scale(1.24);  }
   }
   html:not(.starting) body:has(#view[data-arrival]:not([data-arrival=""])) .active :is(h1,h2)::after {
     animation:signature-pulse .48s ease-out .12s;
@@ -229,8 +235,10 @@ html[lang=en] #oggi .question {color:var(--signature)}
 /* Let the renderer move the copy with the runner, independently of touch momentum. */
 @media (max-width:900px) and (orientation:portrait), (max-width:700px) {
   section { scroll-snap-stop:always }
+}
+@media (max-width:900px) and (orientation:portrait), (max-width:700px) and (min-height:621px) {
   .js.running article {
-    position:fixed; top:32.5svh; left:50%; width:calc(100% - 2 * var(--edge));
+    position:fixed; top:32svh; left:50%; width:calc(100% - 2 * var(--edge));
     transform:translate3d(-50%,calc(-50% + var(--drift,0px)),0);
   }
 }
@@ -257,7 +265,7 @@ html[lang=en] #oggi .question {color:var(--signature)}
     content:''; position:absolute; inset:0;
     background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px);
   }
-  .boot-screen img {width:37%;height:auto;filter:drop-shadow(0 0 8px #a383ff44)}
+  .boot-screen img {width:37%;height:auto;}
   .boot-track {width:62%; height:11%; min-height:9px; border:1px solid #71839b; padding:2px; border-radius:3px; overflow:hidden}
   .boot-track i {display:block;width:100%;height:100%;animation:boot-load 1.05s .44s linear infinite both}
   .boot-track i::before {content:'';display:block;width:27%;height:100%;background:repeating-linear-gradient(90deg,var(--accent) 0 26%,transparent 26% 33.333%)}
@@ -287,11 +295,10 @@ html #server h2 {font-size:min(4.35vw,7.3svh);text-wrap:balance}
 }
 article strong, .lead, .study {color:var(--text);font-weight:550}
 .lead {font-size:clamp(20px,1.75vw,29px);line-height:1.28;letter-spacing:-.03em}
-.role, .study, dt {font:500 .84em/1.35 var(--mono);color:var(--accent)}
-.role, .study {font-size:calc(var(--copy-size)*.9);max-width:none;letter-spacing:-.035em}
-.aside {font-size:var(--copy-size);line-height:1.42;color:#b1bfd4;max-width:42ch}
+.role, .study, dt {font:500 .9em/1.35 var(--mono);color:var(--accent)}
+.role, .study {font-size:max(12px,calc(var(--copy-size)*.94));max-width:none;letter-spacing:normal}
+.aside {font-size:var(--copy-size);line-height:1.42;color:#c1ccdc;max-width:42ch}
 .study {margin-top:1.3em}
-.study + p {margin-top:.35em}
 dl {display:grid;grid-template-columns:max-content 1fr;gap:.45em 1.15em;align-items:baseline;margin:1.2em 0;line-height:1.35;font-size:var(--copy-size)}
 dd {margin:0}
 @media (max-width:900px) and (orientation:portrait), (max-width:700px) {
@@ -318,7 +325,8 @@ dd {margin:0}
 
 .pdf, .github { white-space:nowrap }
 @media (max-width:350px) {
-  #oggi .go { padding-inline:12px; gap:10px }
+  #oggi .go { padding-inline:10px; gap:6px }
+  #oggi .github::after {display:none}
   #oggi :is(.github,.pdf) { margin-left:8px }
 }
 
@@ -328,10 +336,44 @@ dd {margin:0}
 #server p + p { margin-top:.32em }
 @media (max-width:900px) and (orientation:portrait), (max-width:700px), (max-height:620px) {
   :is(#server,#sviluppo) article > p { font-size:var(--copy-size);line-height:1.32 }
-  :is(#server,#sviluppo) dl {margin:.65em 0;gap:.24em .65em;line-height:1.28}
+  :is(#server,#sviluppo) dl {margin:.65em 0;gap:4px 12px;line-height:1.32}
 }
 @media (max-height:620px) and (orientation:portrait) {
   #server {padding-top:10svh}
   #server article > p {line-height:1.2}
-  #server article dl {margin:.38em 0;line-height:1.2;row-gap:.15em}
+  #server article dl {margin:4px 0;line-height:1.2;gap:2px 8px}
+}
+
+.timeline a:focus-visible {outline-offset:-2px}
+.pdf, .github {display:inline-flex; align-items:center; min-height:32px; vertical-align:middle}
+.go {vertical-align:middle}
+#home .pdf, #oggi :is(.pdf,.github) {margin-top:clamp(22px,4.7svh,54px)}
+@media (max-width:900px) and (orientation:portrait), (max-width:700px), (max-height:620px) {
+  #home .pdf, #oggi :is(.pdf,.github) {margin-top:2svh}
+  .go {margin-top:2svh}
+}
+@media (orientation:landscape) and (max-height:620px) {
+  figure.ready {translate:calc(-20vw * var(--flight,0)) 0}
+  section[id] article h2 {font-size:min(5vw,7.6svh)}
+  h1 {font-size:min(9vw,11svh)}
+  #server article dl {margin:4px 0;gap:2px 8px;line-height:1.2}
+  .go {min-height:32px}
+  .timeline a[aria-current] span {white-space:normal;line-height:1.1;text-align:center;align-self:center}
+}
+@media (orientation:portrait) and (max-height:540px), (orientation:landscape) and (max-height:300px) {
+  .js.running section article, .js section article {position:static;transform:none;width:100%;margin:0}
+  section {padding-block:64px; background:var(--bg)}
+  header,.timeline {background:var(--bg)}
+  figure {display:none}
+  .js section article {opacity:1}
+  #server {padding-top:64px}
+  :root {scroll-snap-type:y proximity}
+}
+@media (orientation:landscape) and (max-width:640px) and (min-height:301px) {
+  article {width:57%}
+  figure {width:41vw;right:1vw}
+  .go {gap:8px;padding-inline:12px}
+  .pdf,.github {margin-left:8px}
+  #server article > p {line-height:1.2}
+  #server article dl {column-gap:6px}
 }

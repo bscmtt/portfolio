@@ -5,7 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b101c">
   <title>Mattia Boschini · Sistemistica e sviluppo software</title>
-  <meta name="description" content="Mattia Boschini, studente di Informatica a Ferrara. Progetti di sviluppo web, server Linux e infrastrutture web.">
+  <meta name="description" content="Mattia Boschini, dall’automazione industriale ai server Linux di ComforTables e Dental. Infrastrutture web, sviluppo software e studi di Informatica a Ferrara.">
+  <link rel="canonical" href="https://mattia-boschini.comfortables.eu/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mattia-boschini.comfortables.eu/">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Mattia Boschini · Sistemistica e sviluppo software">
+  <meta property="og:description" content="Dall’automazione industriale alle infrastrutture Linux. Il mio percorso e i progetti che seguo.">
+  <meta property="og:image" content="https://mattia-boschini.comfortables.eu/portfolio.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mattia Boschini e il suo primo PC in 3D">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "https://mattia-boschini.comfortables.eu/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Mattia Boschini",
+        "alternateName": "bscmtt",
+        "sameAs": ["https://github.com/bscmtt"],
+        "knowsAbout": ["Linux", "Docker", "Nginx", "Sviluppo software"]
+      }
+    }
+  </script>
   <link rel="icon" href="/mark.svg?v=mb-unito">
   <link rel="preload" as="image" href="/mark.svg?v=mb-unito">
   <link rel="stylesheet" href="/src/style.css">
@@ -55,17 +80,17 @@
 
   <header>
     <a class="brand" href="#home"><img src="/mark.svg?v=mb-unito" width="49" height="32" alt="">bscmtt</a>
-    <nav>
+    <nav aria-label="Principale">
       <a href="#pc" id="story">Percorso</a>
       <a id="projects" href="#server">Progetti</a>
-      <a href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
+      <a href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a id="contact" href="#oggi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span data-en="Contact">Contatti</span></a>
-      <button id="lang" lang="en" aria-label="English">EN</button>
+      <button id="lang" lang="en" aria-label="EN · English">EN</button>
     </nav>
   </header>
   <figure>
     <div id="view">
-      <img class="fallback" src="/pc.webp" alt="">
+      <img class="fallback" src="/pc.webp" srcset="/pc-small.webp 720w, /pc.webp 1080w" sizes="(max-width: 700px) min(100vw, 40svh), 53vw" fetchpriority="high" alt="">
     </div>
     <figcaption>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 10V7L4 11l5 4v-3m-4-1C-5 24 31 18 20 9M12 5h4v4"/></svg>

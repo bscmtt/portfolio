@@ -12,10 +12,9 @@ import { guide } from './guide'
 const smooth=T.MathUtils.smoothstep
 const mix=T.MathUtils.lerp
 
-export function scene(view: HTMLElement, motion: MediaQueryList, initial: number, onProgress:(value:number)=>void) {
+export function scene(view: HTMLElement, motion: MediaQueryList, initial: number, onProgress:(value:number)=>void, canvas:HTMLCanvasElement) {
   const mobile=matchMedia("(pointer: coarse), (max-width: 760px)")
-  const renderer = new T.WebGLRenderer({antialias:true, alpha:true})
-  const canvas = renderer.domElement
+  const renderer = new T.WebGLRenderer({canvas,antialias:true, alpha:true})
   canvas.setAttribute('aria-hidden','true')
   view.append(canvas)
   renderer.shadowMap.enabled = !mobile.matches
@@ -270,7 +269,8 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     }
     renderer.render(world,camera)
     view.parentElement!.classList.add('ready')
-    if(!still) schedule()
+    // Freeze the final pose until scrolling, dragging or resizing resumes.
+    if(!still && (active || progress!==goal || Math.abs(target-yaw)>.001)) schedule()
   }
   function resize() {
     const {clientWidth:w,clientHeight:h}=view

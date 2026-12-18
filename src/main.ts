@@ -8,13 +8,18 @@ const language = one('#lang')
 const elements=[...document.querySelectorAll<HTMLElement>('[data-en]')]
 const it=elements.map(el=>el.textContent!)
 const originalTitle=document.title
+const description=one<HTMLMetaElement>('meta[name="description"]')
+const italianDescription=description.content
+const homeSources=fallback.srcset
 function translate(english:boolean) {
   document.documentElement.lang=english?'en':'it'
   document.title=english?'Mattia Boschini · Systems administration and software development':originalTitle
+  description.content=english?'Mattia Boschini’s portfolio, from industrial automation to Linux servers for ComforTables and Dental, web development and computer science in Ferrara.':italianDescription
+  one('header nav').ariaLabel=english?'Main':'Principale'
   language.textContent=english?'IT':'EN'
   document.querySelectorAll<HTMLAnchorElement>('a[download]').forEach(el=>el.href='/Mattia-Boschini-'+(english?'EN':'IT')+'.pdf')
   language.lang=english?'it':'en'
-  language.ariaLabel=english?'Italiano':'English'
+  language.ariaLabel=english?'IT · Italiano':'EN · English'
   one('#story').textContent=english?'My story':'Percorso'
   one('#projects').textContent=english?'Projects':'Progetti'
   one('figcaption span').textContent=english?'Drag to rotate':'Trascina per ruotare'
@@ -24,6 +29,7 @@ function translate(english:boolean) {
 language.onclick=()=>{
   const english=document.documentElement.lang==='it'
   translate(english)
+  sync()
   try {localStorage.setItem('mattia-language',english?'en':'it')} catch { /* optional preference */ }
 }
 try {if(localStorage.getItem('mattia-language')==='en')translate(true)} catch { /* Italian by default */ }
@@ -63,6 +69,8 @@ function paint(value:number) {
     el.style.setProperty('--visible',String(opacity))
   })
   if(current===index)return
+  // Transparent chapters remain in the document, but only visible actions take focus.
+  sections.forEach((section,i)=>section.querySelectorAll('a').forEach(a=>a.inert=i!==index))
   sections[current]?.classList.remove('active')
   sections[index].classList.add('active')
   current=index
@@ -72,8 +80,12 @@ function paint(value:number) {
     if(el.hash==='#'+chapterId) el.setAttribute('aria-current','step')
     else el.removeAttribute('aria-current')
   })
-  fallback.src=['/pc.webp','/desktop.webp','/line.webp','/books.webp','/rack.webp','/code.webp','/mac.webp'][index]
-
+  if(!view.parentElement!.classList.contains('ready'))showFallback()
+}
+function showFallback(){
+  if(current===0 && fallback.srcset===homeSources)return
+  fallback.srcset=current===0?homeSources:''
+  fallback.src=['/pc.webp','/desktop.webp','/line.webp','/books.webp','/rack.webp','/code.webp','/mac.webp'][current]
 }
 // Keep normal skating between neighbours, skip intermediate scenes on shortcuts.
 document.querySelectorAll<HTMLAnchorElement>('header a[href^="#"], .timeline a').forEach(link=>{
@@ -89,6 +101,7 @@ document.querySelectorAll<HTMLAnchorElement>('header a[href^="#"], .timeline a')
     sync()
   })
 })
+view.addEventListener('webglcontextlost',showFallback,true)
 const redirects:Record<string,string>={'#automazione':'#codice','#rete':'#server','#menu':'#sviluppo'}
 function resolveChapter(){
   const hash=redirects[location.hash]
@@ -167,12 +180,16 @@ function startup(){
   return ()=>window.setTimeout(()=>finish(),Math.max(0,1580-(performance.now()-start)))
 }
 const reveal=startup()
-if(document.createElement('canvas').getContext('webgl2')) {
-  import('./scene').then(({scene})=> {
-    select=scene(view,motion,motion.matches?current:position,paint)
+const canvas=document.createElement('canvas')
+if(canvas.getContext('webgl2',{alpha:true,antialias:true})) {
+  import('./scene').then(async ({scene})=> {
+    // Let input and the first paint run between module evaluation and scene setup.
+    await new Promise(resolve=>setTimeout(resolve,0))
+    select=scene(view,motion,motion.matches?current:position,paint,canvas)
     requestAnimationFrame(reveal)
   }).catch(()=>{
     view.parentElement!.classList.remove('ready')
+    showFallback()
     reveal()
   })
 }else {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mattia-boschini.comfortables.eu/sitemap.xml

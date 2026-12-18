@@ -55,6 +55,11 @@ try {
   await desktop.click('.brand')
   await desktop.click('#projects')
   await desktop.waitForSelector('#server.active')
+  assert.match(await desktop.locator('meta[name=description]').getAttribute('content'),/computer science/)
+  await desktop.locator('#lang').focus()
+  await desktop.keyboard.press('Tab')
+  assert.equal(await desktop.locator(':focus').getAttribute('href'),'#home')
+  assert.equal(await desktop.locator('section.active').getAttribute('id'),'server')
   assert.equal(await desktop.locator('.timeline a').count(),7)
   assert.equal(await desktop.locator('#home .pdf').getAttribute('href'),'/Mattia-Boschini-EN.pdf')
   assert.match(await desktop.locator('#sviluppo').innerText(),/ComfortAI/)
@@ -68,7 +73,7 @@ try {
   await desktop.waitForSelector('html[lang="en"]')
   await desktop.click('#lang')
   await desktop.close()
-  if(!render)for(const [w,h] of [[1440,900],[1024,768],[768,1024],[390,844],[360,740],[320,568],[844,390]]) {
+  if(!render)for(const [w,h] of [[1440,900],[1024,768],[768,1024],[390,844],[360,740],[320,568],[844,390],[640,360],[360,760],[568,320]]) {
     const page=await open(w,h)
     for(let j=0;j<14;j++){
       if(j===7)await page.click('#lang')
@@ -118,6 +123,8 @@ try {
     await mobile.screenshot({path:'/private/tmp/mattia-touch.png'})
     await mobile.tap('.timeline a[href="#studio"]')
     await mobile.waitForSelector('#view[data-arrival="3"]',{timeout:14000})
+    await mobile.setViewportSize({width:640,height:360})
+    await mobile.waitForFunction(()=>document.querySelector('#studio article').getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom)
     await mobile.tap('#contact')
     await mobile.waitForSelector('#oggi.active',{timeout:2000})
     assert.equal(await mobile.locator('#contact').isVisible(),false)
