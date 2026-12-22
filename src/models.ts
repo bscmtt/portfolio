@@ -2,30 +2,64 @@ import type { Arrival } from './arrival'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { desktop, print } from './art'
+import { desktop, physicsPreview, print, texture } from './art'
 
 const ivory = '#e5dfcb', trim = '#aaa699', dark = '#252d3b', silver = '#8996a6'
 const orange = '#ff803d', blue = '#437cda', black = '#111726'
 type Vec = [number,number,number]
 type Host = T.Object3D
 
+// Project grain in object space so it stays attached when props move.
+const timber=new Set(['#c18b62','#754832','#92614f','#865749','#905c49','#9f6849','#563a31','#936449','#75422e'])
+let grain:T.CanvasTexture|undefined
+function surface(){
+  if(grain)return grain
+  const map=texture(g=>{
+    const pixels=g.createImageData(512,512)
+    let seed=814
+    const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5
+    for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+      const i=(y*512+x)*4
+      const u=x*Math.PI/128,v=y*Math.PI/256
+      const knot=Math.sin(3*u+2*Math.cos(v*2))*1.6+Math.sin(7*u+v)
+      const veins=118*v+4*Math.sin(v*9)+knot+2*Math.cos(u*2)
+      const shade=x<256 ? 221+14*Math.sin(veins)+9*Math.sin(veins*.5)+24*noise() : 239+31*noise()
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade
+      pixels.data[i+3]=255
+    }
+    g.putImageData(pixels,0,0)
+  },512,512)
+  map.wrapT=T.RepeatWrapping
+  grain=map
+  return map
+}
+
 // Bake the little parts of each rigid body into one draw call.
 export class Parts {
   parts: T.BufferGeometry[] = []
   add(geo: T.BufferGeometry, color: string, p: Vec, r: Vec = [0,0,0]) {
     const mesh = geo.index ? geo.toNonIndexed() : geo
-    mesh.deleteAttribute('uv')
+    const wood=timber.has(color)
     mesh.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(...r)))
     mesh.translate(...p)
     const rgb = new T.Color(color)
     const count = mesh.attributes.position.count
     const colors = new T.BufferAttribute(new Float32Array(count*3),3)
-    for (let i=0;i<count;i++) colors.setXYZ(i,rgb.r,rgb.g,rgb.b)
+    const uv=new T.BufferAttribute(new Float32Array(count*2),2)
+    const pos=mesh.attributes.position
+    for(let i=0;i<count;i++){
+      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+      const u=.5+.49*Math.sin(.63*x+.49*y+.11*z)
+      uv.setXY(i,(wood?0:.5)+u*.5,wood?.52*z+.36*y:.97*z+.82*y)
+      const occlusion=.88+.12*T.MathUtils.smoothstep(y,-.1,.42)
+      colors.setXYZ(i,rgb.r*occlusion,rgb.g*occlusion,rgb.b*occlusion)
+    }
+    mesh.setAttribute('uv',uv)
     mesh.setAttribute('color',colors)
     this.parts.push(mesh)
   }
   box(c: string, size: Vec, p: Vec, round=0, rot?: Vec) {
-    this.add(round ? new RoundedBoxGeometry(...size,2,round) : new T.BoxGeometry(...size),c,p,rot)
+    this.add(round ? new RoundedBoxGeometry(...size,round<.035?1:2,round) : new T.BoxGeometry(...size),c,p,rot)
   }
   drum(c: string,r: number,length: number,p: Vec,rot: Vec=[Math.PI/2,0,0]) {
     this.add(new T.CylinderGeometry(r,r,length,32),c,p,rot)
@@ -34,7 +68,7 @@ export class Parts {
     this.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),48,r,8),c,[0,0,0])
   }
   finish(host: Host) {
-    const mesh = new T.Mesh(mergeGeometries(this.parts), new T.MeshStandardMaterial({vertexColors:true, roughness:.58, metalness:.09}))
+    const mesh = new T.Mesh(mergeGeometries(this.parts), new T.MeshStandardMaterial({vertexColors:true,map:surface(),roughness:.72,metalness:.055}))
     mesh.castShadow = mesh.receiveShadow = true
     host.add(mesh)
     this.parts = []
@@ -67,7 +101,9 @@ export function computer(host: Host) {
   m.box('#beb9a8',[3,2.29,.12],[x,1.87,1.07],.06)
   m.box('#645f58',[2.9,2.2,.11],[x,1.87,1.135],.052)
   m.box('#172134',[2.83,2.13,.105],[x,1.87,1.154],.052)
-  const screen = label(host,desktop(),2.73,2.045,[x,1.87,1.209])
+  const image=desktop()
+  const preview=physicsPreview(image)
+  const screen = label(host,image,2.73,2.045,[x,1.87,1.209])
   // Slightly convex picture tube with rounded corners.
   const tube = new T.PlaneGeometry(2.73,2.045,64,48)
   const pos = tube.attributes.position
@@ -79,6 +115,12 @@ export function computer(host: Host) {
   }
   screen.geometry.dispose()
   screen.geometry=tube
+  screen.name='desktop'
+  const bios=texture(g=>{
+    g.fillStyle='#141329';g.fillRect(0,0,512,384)
+    g.font='bold 80px monospace';g.fillStyle='#a383ff';g.fillText('mb.',171,192)
+    g.fillStyle='#ffaa6b';g.font='20px monospace';g.fillText('bscmtt / boot',179,244)
+  })
   label(host,print('bscmtt','#303843','#f3eee1'),.46,.112,[x-1.11,.57,1.117])
   for(let i=0;i<4;i++) m.box(trim,[.108,.06,.037],[x+.57+i*.153,.57,1.122],.014)
   m.drum(trim,.111,.06,[x+1.356,.58,1.117])
@@ -101,10 +143,13 @@ export function computer(host: Host) {
   m.box(dark,[.76,.057,.022],[tx,2.29,1.095])
   m.box(trim,[.12,.06,.02],[tx+.36,2.193,1.1])
   m.drum('#8c8d89',.186,.042,[tx,1.65,1.05])
+  m.finish(host)
   m.drum(orange,.146,.069,[tx,1.65,1.073])
   m.drum('#fc9650',.096,.011,[tx,1.65,1.106])
+  const power=m.finish(host)
+  power.name='power'
   const activity=lamp(host,'#76ff89',[tx+.325,1.65,1.056])
-  lamp(host,'#ffb04c',[tx+.439,1.65,1.056])
+  const disk=lamp(host,'#ffb04c',[tx+.439,1.65,1.056])
   for(let i=0;i<9;i++) m.box('#777267',[.99,.022,.015],[tx,.28+i*.063,1.055])
   for(let i=0;i<16;i++) m.box('#686862',[.012,.49,.032],[tx+.641,.63,-1.23+i*.077])
   m.box(blue,[.22,.24,.02],[tx-.378,1.08,1.06],.01)
@@ -116,7 +161,8 @@ export function computer(host: Host) {
     if(j===4 && i>3 && i<11) continue
     const space = j===4 && i===3
     const wide = space?8:1
-    const c = i===0&&j===0 || j===2&&i===13?orange:j===0||i===0||i>=13||j===4?'#b9b6aa':'#f3edda'
+    if(j===2 && i===13)continue
+    const c = i===0&&j===0?orange:j===0||i===0||i>=13||j===4?'#b9b6aa':'#f3edda'
     m.box(c,[.16*wide-.017,.103,.155],[x-1.48+(i+(wide-1)/2)*.16+(i>14?.08:0),.262,1.651+j*.19],.021)
   }
   m.wire(trim,[[1.6,.105,1.98],[1.87,.05,1.36],[2.65,.05,1.25],[2.85,.05,.17],[2.23,.12,-1.3]])
@@ -124,14 +170,19 @@ export function computer(host: Host) {
   m.box(ivory,[.53,.29,.85],[1.59,.18,2.09],.143,[0,-.17,0])
   m.box('#8d8c84',[.017,.015,.29],[1.61,.326,1.97],0,[0,-.17,0])
   m.finish(host)
-  const greetings=Array.from({length:6},(_,n)=>print('> '+'hello'.slice(0,n)+'_','#172433','#8bffcc'))
-  const terminal=label(host,greetings[0],1.88,.5,[x,1.87,1.32])
+  m.box(orange,[.143,.103,.155],[x+.6,.262,2.031],.021)
+  const enter=m.finish(host)
   return (time:number,cue:Arrival)=>{
-    screen.material.color.setScalar(.012+.988*cue.finish.power)
+    const age=time-(host.parent!.userData.boot??-10)
+    power.position.z=age<.19?-.038:0
+    disk.visible=age<1.1 && Math.sin(age*32)>0
+    const editing=age>1.3 && cue.show<.62
+    if(editing)preview.draw(cue.show)
+    screen.material.map=age<.94?bios:editing?preview.map:image
+    enter.position.y=editing?-.058*Math.max(0,1-Math.abs(cue.show-.175)/.021):0
+    screen.scale.y=.012+.988*T.MathUtils.smoothstep(age,.15,.41)
+    screen.material.color.setScalar(age<.15?.01:age<.35?2:1)
     activity.visible=cue.finish.power>0 && (cue.response>0 || Math.sin(6*time)+Math.sin(11*time)>-.82)
-    terminal.material.map=greetings[cue.letters]
-    terminal.visible=cue.response>0
-    terminal.scale.y=cue.response
   }
 }
 
@@ -140,7 +191,38 @@ export function experience(host:Host){
   host.add(factory)
   factory.scale.setScalar(.70/.78)
   factory.position.x=-.23
-  return line(factory)
+  const conveyor=line(factory)
+  const m=new Parts()
+  const laptop=new T.Group()
+  host.add(laptop)
+  laptop.name='linePC'
+  laptop.position.set(2.82,1.32,1.53)
+  laptop.rotation.y=.89
+  m.box(dark,[1.83,.09,1.14],[0,-.05,0],.035)
+  m.box(silver,[.16,1.24,.19],[0,-.7,0],.023)
+  m.box(dark,[1.15,.095,.8],[0,-1.27,0],.038)
+  m.box(silver,[1.7,.068,1.02],[0,.034,0],.03)
+  for(let i=0;i<11;i++)for(let j=0;j<4;j++)
+    m.box(i===10&&j===2?orange:black,[.118,.029,.105],[(i-5)*.136,.081,-.316+j*.122],.011)
+  m.box('#647189',[.56,.012,.235],[0,.071,.304],.019)
+  m.finish(laptop)
+  const lid=new T.Group()
+  laptop.add(lid)
+  lid.position.set(0,.068,-.48)
+  lid.rotation.x=-.21
+  m.box(dark,[1.7,1.08,.068],[0,.54,0],.045)
+  m.box(black,[1.59,.966,.018],[0,.54,.037])
+  m.finish(lid)
+  label(lid,print('PLC  A-03',black,'#dddfff'),1.24,.29,[0,.836,.05])
+  const fault=label(lid,print('STOP',black,'#ff815e'),1.12,.34,[0,.493,.05])
+  const ready=label(lid,print('RUN',black,'#72f3be'),1.12,.34,[0,.493,.05])
+  const bars=Array.from({length:9},(_,i)=>lamp(lid,'#72f3be',[(i-4)*.152,.18,.052],.048))
+  return (time:number,cue:Arrival)=>{
+    conveyor(time,cue)
+    fault.visible=cue.show>=.22 && cue.show<.49
+    ready.visible=!fault.visible
+    bars.forEach((v,i)=>v.material.color.set(fault.visible?'#ff6839':i===Math.floor(time*12)%9?'#ffffff':'#41bc97'))
+  }
 }
 
 export function disks(host:Host) {
@@ -260,6 +342,7 @@ function line(host:Host) {
     m.box(dark,[5.53,.48,.167],[0,1.23,z],.058)
     m.box(orange,[5.53,.134,.18],[0,1.32,z])
     for(let i=0;i<18;i++)m.drum(silver,.037,.19,[-2.55+.3*i,1.163,z])
+    if(z>0)continue
     m.box(silver,[.35,2.25,.25],[.5,2.24,z],.041)
     m.box(dark,[.41,.62,.27],[.5,1.597,z],.045)
   }
@@ -283,8 +366,38 @@ function line(host:Host) {
   const scanner=new T.Mesh(new T.BoxGeometry(.045,.018,1.05),new T.MeshBasicMaterial({color:'#ffab5d'}))
   host.add(scanner)
   scanner.position.set(.5,2.50,0)
+  m.box('#43536c',[1.24,2.17,.77],[-1.53,1.11,-1.05],.065)
+  m.box('#95a4b3',[1.12,2.02,.08],[-1.53,1.11,-.63],.04)
+  for(let i=0;i<5;i++)m.box(dark,[.74,.048,.03],[-1.53,1.23+i*.11,-.58])
+  m.box(black,[.94,.41,.19],[1.73,1.04,.94],.046)
+  m.finish(host)
+  m.drum('#70c490',.126,.08,[1.53,1.04,1.06])
+  m.finish(host).name='start'
+  m.drum('#ed5e47',.126,.08,[1.94,1.04,1.06])
+  m.finish(host).name='stop'
+  let clock=0,previous=0
+  // Guard rail, cable conduit and inspection light over the conveyor.
+  for(const x of [-1.76,1.94]){
+    m.box(dark,[.13,3.54,.15],[x,1.77,-1.69],.026)
+    m.box(silver,[.25,.13,.32],[x,.065,-1.69],.025)
+  }
+  for(const y of [.44,1.09,1.74,3.48])
+    m.box(dark,[3.82,.095,.105],[.09,y,-1.69])
+  m.box('#64578a',[3.59,.08,.28],[.09,3.42,-1.64],.025)
+  m.box('#fff2d6',[3.37,.057,.16],[.09,3.354,-1.58])
+  m.wire(orange,[[-1.51,1.76,-1.41],[-1.5,2.52,-1.64],[.51,2.52,-1.64],[.51,2.52,-.89]],.032)
+  for(const z of [-1.01,1.26])m.box('#cf9564',[5.59,.012,.036],[0,.011,z])
+  m.finish(host)
+  const beam=new T.Mesh(new T.PlaneGeometry(.046,1.05),new T.MeshBasicMaterial({color:'#6ff8ff',transparent:true,opacity:.75}))
+  host.add(beam)
   const moveArm=robotArm(host)
-  return (t:number)=>{
+  return (now:number,cue:Arrival)=>{
+    // The box reaches the sensor, stops for diagnosis, then clears the gate.
+    const fault= cue.show>=.22 && cue.show<.49
+    if(cue.show<1 || !now)clock=.5/.84-2.4*.22+2.4*(Math.min(.22,cue.show)+Math.max(0,cue.show-.49))
+    else clock+=Math.min(.08,Math.max(0,now-previous))
+    previous=now
+    const t=clock
     moveArm(t)
     let scanning=false
     boxes.forEach((box,i)=>{
@@ -293,8 +406,12 @@ function line(host:Host) {
       box.scale.setScalar(Math.min(1,(3.12-Math.abs(x))/.83))
       if(Math.abs(x-.5)<.51)scanning=true
     })
+    const sweep=T.MathUtils.smoothstep(cue.show,.22,.49)
+    scanner.position.x=.5+(fault ? .92*(sweep-.5) : 0)
     scanner.visible=scanning
-    led.material.color.set(scanning?'#96ff9c':'#ff803d')
+    beam.visible=fault
+    beam.position.set(scanner.position.x,2.005,.561)
+    led.material.color.set(fault?'#ff3e32':scanning || cue.show>.49?'#96ff9c':'#ff803d')
   }
 }
 

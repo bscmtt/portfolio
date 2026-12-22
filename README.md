@@ -1,21 +1,13 @@
 # Mattia Boschini · Portfolio 3D
 
-Sei capitoli in italiano e inglese, dal primo PC all’amministrazione di sistemi.
-Il profilo si apre con il primo PC. Il capitolo 01 unisce hardware e automazione. La caduta porta al capitolo 02, Informatica.
-Il sito usa TypeScript, Three.js e Vite. I modelli e le texture sono generati nel browser.
-Se WebGL 2 non è disponibile vengono mostrate le sei viste statiche in `public/`.
+Sei scene in italiano e inglese. Lo scorrimento verticale e le frecce guidano lo skate nel tunnel. Le animazioni partono in automatico. Il profilo rapido e i CV sono accessibili dalla testata. In assenza di WebGL 2 vengono mostrate le immagini statiche. Con movimento ridotto si passa direttamente alla posa di ogni scena.
 
 ## Sviluppo
 
-Con Node 22.12+ e npm, esegui `npm ci` e poi `npm run dev -- --port 5187`.
-Apri [l’anteprima locale](http://127.0.0.1:5187/).
-Scorri o usa i capitoli e le frecce orizzontali per navigare. Trascina un modello per ruotarlo.
+Con Node 22.12 o successivo eseguire `npm ci` e `npm run dev -- --port 5187`. Aprire http://127.0.0.1:5187/ e lasciare il server attivo per i test.
 
-- Testi e traduzioni sono in `index.html`. La caduta è in `src/journey.ts`.
-- I modelli sono in `src/models.ts` e `src/projects.ts`, la figura di Mattia in `src/guide.ts` e la grafica del monitor in `src/art.ts`.
-- `npm run build` controlla i tipi e produce `dist/`, da servire alla radice di un dominio.
-- Con il server locale attivo e Google Chrome installato, `npm test` controlla navigazione, lingue, scene e impaginazione.
-- Dopo modifiche alla grafica, `npm test -- --render` rigenera le immagini WebP. Ripeti la build per includerle.
+- `npm test` esegue le verifiche con Google Chrome.
+- `node tests/portfolio.mjs --render` aggiorna le immagini statiche in public dopo modifiche alle scene.
+- `npm run build` verifica i tipi e genera il sito statico in dist da servire alla radice del dominio.
 
-- Con il server di sviluppo attivo sulla porta 5187, `node tests/profile.mjs` rigenera le schede PDF da `tests/profile.html`.
-- Per controllare le pose automatiche con il server locale attivo, esegui `node tests/poses.mjs codice studio server sviluppo oggi`. Le immagini vengono salvate in `/private/tmp/mattia-pose-*.png`. Imposta `POSE_MS` per scegliere il momento della cattura in millisecondi.
+Testi e traduzioni sono in index.html. I tempi delle scene sono in src/arrival.ts, le pose in src/guide.ts e il coordinamento in src/scene.ts.

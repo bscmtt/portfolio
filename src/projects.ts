@@ -1,3 +1,4 @@
+import {room,platform} from './room'
 import type { Arrival } from './arrival'
 import * as T from 'three'
 import { Parts, label, lamp, rack, computer, disks } from './models'
@@ -8,6 +9,11 @@ const flat:[number,number,number]=[0,0,0]
 
 export function desk(host:T.Group){
   const m=new Parts()
+  platform(host,true)
+  const light=new T.PointLight('#ffbb55',3,2.4)
+  light.position.set(-1.54,2.54,-.48)
+  host.add(light)
+  const books:T.Group[]=[]
   const wood='#c18b62', brass='#ffb456'
   m.box(ink,[1.97,.086,.78],[2.04,1.115,1.54],.04)
   m.box(wood,[4.96,.17,2.52],[0,1.08,.12],.06)
@@ -23,6 +29,7 @@ export function desk(host:T.Group){
   for(let i=0;i<3;i++){
     const book=new T.Group()
     host.add(book)
+    books.push(book);book.name='books'
     const color=[ink,orange,violet][i]
     book.position.set(-1.64,1.305+i*.286,.68)
     book.rotation.y=[.03,-.12,.13][i]
@@ -41,42 +48,60 @@ export function desk(host:T.Group){
   m.box(paper,[1.18,.055,.86],[-.17,1.2,.81],.024)
   for(let i=0;i<5;i++)m.box(steel,[.83,.009,.021],[-.23,1.23,.54+.125*i])
   m.box(brass,[.97,.047,.052],[-.22,1.20,1.30],.016,[0,-.31,0])
-  m.finish(host)
+  m.finish(host).name='light'
   const page=new T.Group()
-  host.add(page)
+  host.add(page);page.name='notes'
   page.position.set(-.17,1.235,.81)
   m.box('#fff7e2',[.53,.014,.83],[.27,0,0],.006)
   for(let i=0;i<5;i++)m.box(steel,[.36,.005,.014],[.27,.009,-.28+.125*i])
   m.finish(page)
+  // The turning page uncovers a route from the notebook to the network port.
+  const diagram=new T.Group()
+  diagram.name='notes'
+  host.add(diagram)
+  const route=new T.CatmullRomCurve3([
+    [-.04,1.255,1.08],[.23,1.255,.95],[.03,1.255,.71],[.26,1.255,.56],
+    [.42,1.25,.42],[.69,1.24,.12],[.63,1.26,.42]
+  ].map(p=>new T.Vector3(...p)),false,'catmullrom',.18)
+  const line=new T.Mesh(new T.TubeGeometry(route,54,.023,6),new T.MeshBasicMaterial({color:'#19d9d4'}))
+  diagram.add(line)
+  const nodes=route.points.map(v=>{
+    const dot=lamp(diagram,ink,[v.x,v.y,v.z],.055)
+    dot.scale.y=.35
+    return dot
+  })
+  const pulse=lamp(diagram,orange,[0,0,0],.065)
   const pool=new T.Mesh(new T.CircleGeometry(.7,40),new T.MeshBasicMaterial({color:'#ffdc80',transparent:true,opacity:.2,depthWrite:false}))
   pool.rotation.x=-Math.PI/2
   pool.position.set(-1.09,1.169,-.35)
   host.add(pool)
+  const keyboard=new T.Group()
+  host.add(keyboard)
+  keyboard.name='keyboard'
+  keyboard.position.set(1.44,1.172,.035)
+  keyboard.rotation.y=.94
+  m.box(steel,[1.92,.078,1.16],[0,.04,.55],.042)
+  m.box(ink,[1.74,.015,.645],[0,.08,.428],.018)
+  for(let j=0;j<4;j++)for(let i=0;i<12;i++)
+    m.box(i===11&&j===2?orange:'#394461',[.121,.03,.125],[(i-5.5)*.142,.1,.2+j*.15],.012)
+  m.box('#687991',[.66,.012,.293],[0,.081,.922],.021)
+  m.finish(keyboard)
   const pc=new T.Group()
-  host.add(pc)
-  pc.position.set(.49,1.165,-.47)
-  pc.rotation.y=.53
-  m.box(steel,[.97,.08,.56],[0,.045,0],.035)
-  m.box(ink,[.23,.56,.14],[0,.31,0],.022)
-  m.box(ink,[2.13,1.44,.15],[0,1.14,0],.074)
-  m.box(violet,[1.94,.063,.025],[0,1.77,.08],.012)
+  keyboard.add(pc)
+  pc.position.y=.08
+  pc.rotation.x=-.19
+  m.box(steel,[1.92,1.26,.072],[0,.63,0],.045)
+  m.box(ink,[1.84,1.18,.024],[0,.63,.039],.017)
+  m.box(violet,[1.75,.044,.014],[0,1.15,.056])
   m.finish(pc)
   const rows=Array.from({length:6},(_,i)=>{
     const w=[1.17,.77,1.04,.63,.94,.46][i]
     m.box(i%2?orange:'#bea4ff',[.22,.058,.02],[.11,0,0])
     m.box(paper,[w,.054,.02],[.29+w/2,0,0])
     const row=m.finish(pc)
-    row.position.set(-.84+(i%3)*.14,1.55-i*.177,.085)
+    row.position.set(-.79+(i%3)*.105,1.005-i*.154,.062)
     return row
   })
-  const keyboard=new T.Group()
-  host.add(keyboard)
-  keyboard.position.set(1.91,1.20,.75)
-  keyboard.rotation.y=1.28
-  m.box(steel,[1.29,.06,.68],[0,0,0],.03)
-  for(let j=0;j<4;j++)for(let i=0;i<10;i++)
-    m.box(i===9 && j===2?orange:ink,[.097,.045,.112],[(i-4.5)*.112,.043,(j-1.5)*.136],.014)
-  m.finish(keyboard)
   const chair=new T.Group()
   host.add(chair)
   m.drum(ink,.38,.07,[0,.06,0],flat)
@@ -87,8 +112,17 @@ export function desk(host:T.Group){
   m.finish(chair)
   return (_t:number,cue:Arrival)=>{
     page.rotation.z=Math.PI*T.MathUtils.smoothstep(cue.study.work,.41,.69)
+    diagram.visible=page.rotation.z>1.55
+    const link=T.MathUtils.smoothstep(cue.show,.51,.79)
+    line.geometry.setDrawRange(0,36*Math.floor(link*54))
+    route.getPoint(link,pulse.position)
+    nodes.forEach((v,i)=>{
+      v.visible=i<4 || link>=i/6
+      v.material.color.set(link>=i/6?'#005b78':ink)
+    })
     pool.material.opacity=.13+.33*cue.study.sit
-    chair.position.set(3.43-.72*cue.study.sit,0,.63)
+    chair.position.set(3.43-.91*cue.study.sit,0,.63)
+    chair.position.y=.12*cue.study.sit
     chair.scale.setScalar(cue.study.sit)
     rows.forEach((row,i)=>{
       row.scale.x=1-cue.study.sit*(1-T.MathUtils.clamp(1+5*cue.study.work-i,0,1))
@@ -130,30 +164,32 @@ export function systems(host:T.Group){
   const cabinet=new T.Group(),city=new T.Group()
   host.add(cabinet,city)
   const server=rack(cabinet),lights=network(city)
-  const tip=new T.Vector3(),release=new T.Vector3(),inlet=new T.Vector3(-1.94,.32,1.56)
+  const tip=new T.Vector3(),release=new T.Vector3(0,1.95,1.18),inlet=new T.Vector3(-1.94,.32,1.56)
   const packet=lamp(host,orange,[0,0,0],.115)
-  return (t:number,cue:Arrival,hand:T.Vector3,_opening:T.Vector3,second:T.Vector3)=>{
+  return (t:number,cue:Arrival,_hand:T.Vector3,_opening:T.Vector3,second:T.Vector3)=>{
     const {lift,rotation,vanish,reveal,signal}=cue.net
     cabinet.visible=vanish<1
     if(cabinet.visible){
       const size=(1-.685*lift)*(1-vanish)
-      cabinet.scale.setScalar(size)
+      // The base of the rack spreads into a street block as its height falls.
+      cabinet.scale.set(1+.39*vanish,size,1+.12*vanish)
       cabinet.rotation.y=rotation
-      host.worldToLocal(tip.copy(hand))
+      tip.set(.15,.38,.24)
       cabinet.position.copy(tip).multiplyScalar(lift)
       cabinet.position.y-=.05*size*lift
       server(t,cue,second)
-      if(!signal)release.copy(cabinet.position)
+      if(!signal)release.set(0,1.95,1.18).add(cabinet.position)
     }
     packet.visible=signal>0 && signal<1
     if(packet.visible){
       packet.position.lerpVectors(release,inlet,signal)
       packet.position.y+=.88*4*signal*(1-signal)
     }
-    city.visible=reveal>0
+    const district=Math.max(reveal,.91*vanish)
+    city.visible=district>0
     if(!city.visible)return
-    city.scale.setScalar(reveal)
-    lights(t,cue)
+    city.scale.set(.74+.26*district,district,.8+.2*district)
+    lights(t,cue,district)
   }
 }
 
@@ -168,22 +204,31 @@ function network(host:T.Group){
   m.box(ink,[.57,.29,.12],[-2,.31,1.52],.04)
   m.finish(host)
   const blocks=[[1.39,-.61,1.26],[.84,.22,.85],[.36,-.76,2.26],[-.44,.22,1.49],[-.74,-.74,1.85],[-1.55,-.55,1.05]]
+  // Each amber drive indicator travels to one actual window on a facade.
+  const leds=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:'#ffc279'}),30)
+  leds.frustumCulled=false
+  host.add(leds)
+  const pixel=new T.Object3D()
+  const from=new T.Vector3(),to=new T.Vector3()
+  const rackAxis=new T.Vector3(0,1,0)
   const towers=blocks.map(([x,z,h],i)=>{
     m.box(i%2?violet:'#6587ad',[.72,h,.68],[x,.53+h/2,z],.048)
     m.box(ink,[.78,.09,.75],[x,.55+h,z],.025)
     m.box(steel,[.4,.15,.38],[x,.66+h,z],.03)
     if(i===2)m.drum(steel,.04,.48,[x,.94+h,z],flat)
-    m.finish(host)
+    const building=new T.Group()
+    host.add(building)
+    m.finish(building)
     for(let y=.74;y<h+.48;y+=.26){
       for(const dx of [-.19,0,.19])m.box('#ffffff',[.115,.115,.025],[x+dx,y,z+.345])
       m.box('#ffffff',[.022,.094,.42],[x+.361,y,z])
     }
-    const windows=m.finish(host)
+    const windows=m.finish(building)
     const path=new T.CatmullRomCurve3([new T.Vector3(-2,.31,1.59),new T.Vector3(-1.83,.16+.038*i,1.57),new T.Vector3(x,.16+.038*i,1.57),new T.Vector3(x,.54,1.31),new T.Vector3(x,.55,z+.38)],false,'catmullrom',.16)
     const fibre=new T.Mesh(new T.TubeGeometry(path,34,.016,5),new T.MeshBasicMaterial({color:fibreColor}))
     host.add(fibre)
     const signal=lamp(host,orange,[0,0,0],.068)
-    return {path,fibre,windows,signal}
+    return {path,fibre,windows,signal,building,lit:new T.Color(i%2?fibreColor:beaconColor)}
   })
   const beacon=lamp(host,orange,[.36,3.44,-.76],.087)
   const waves=[.26,.49,.72].map(r=>{
@@ -206,15 +251,38 @@ function network(host:T.Group){
     bit.material.emissive.set('#bc2522')
     return bit
   })
-  return (t:number,cue:Arrival)=>{
+  return (t:number,cue:Arrival,district:number)=>{
     const {flow}=cue.net
-    towers.forEach(({path,fibre,windows,signal},i)=>{
+    const transition=step(cue.net.vanish+.45*cue.net.reveal,0,1.45)
+    leds.visible=transition>0 && flow<.72
+    towers.forEach(({path,fibre,windows,signal,building,lit},i)=>{
+      const rise=step(district,.02+i*.026,.79+i*.022)
+      building.scale.y=Math.max(.001,rise)
+      building.position.y=.53*(1-rise)
+      if(leds.visible){
+        const [x,z,height]=blocks[i]
+        for(let j=0;j<5;j++){
+          const row=j<2?j:j+1
+          const level=Math.floor(j/2)
+          from.set(-1.047+(5-i)*.319,(.446+row*.536)*(1-.685*cue.net.lift),1.395)
+          from.applyAxisAngle(rackAxis,cue.net.rotation)
+          to.set(x+(j%2?0:-.19),.74+Math.min(level,Math.floor((height-.26)/.26))*.26,z+.366)
+          pixel.position.lerpVectors(from,to,transition)
+          pixel.position.y+=Math.sin(Math.PI*transition)*(.36+.07*j)
+          pixel.position.divide(host.scale)
+          pixel.scale.set(.158-.043*transition,.034+.081*transition,.018)
+          pixel.scale.divide(host.scale).multiplyScalar(1-step(flow,.59,.72))
+          pixel.updateMatrix()
+          leds.setMatrixAt(i*5+j,pixel.matrix)
+        }
+      }
       const f=step(flow,i*.07,.24+i*.07)
-      windows.material.color.set(f>.89 ? (i%2?fibreColor:beaconColor) : '#243857')
+      windows.material.color.set('#243857').lerp(lit,step(f,.49,.95))
       fibre.geometry.setDrawRange(0,30*Math.floor(f*34))
       signal.visible=f>0
       path.getPoint(f===1 ? (t*.55+i*.19)%1 : f,signal.position)
     })
+    if(leds.visible)leds.instanceMatrix.needsUpdate=true
     beacon.visible=flow>.31
     waves.forEach((w,i)=>w.scale.setScalar(step(flow,.31+i*.065,.4+i*.065)*(1+.046*Math.sin(t*5-i))))
     barrier.visible=flow>.48
@@ -229,135 +297,8 @@ function network(host:T.Group){
   }
 }
 
-export function laptop(host:T.Group){
-  const m=new Parts()
-  m.box(steel,[4.27,.17,2.71],[0,.104,.52],.08)
-  m.box('#74899c',[1.58,.015,.68],[0,.193,1.42],.005)
-  for(let j=0;j<5;j++)for(let i=0;i<14;i++){
-    m.box(ink,[.24,.043,.228],[(i-6.5)*.274,.207,-.435+j*.28],.018)
-  }
-  m.box(steel,[4.26,2.99,.145],[0,1.66,-.74],.07)
-  m.box(ink,[4.17,2.9,.072],[0,1.66,-.68],.035)
-  label(host,texture(g=>{
-    g.fillStyle=ink
-    g.fillRect(0,0,512,384)
-    g.fillStyle=orange
-    g.font='bold 26px monospace'
-    g.fillText('> mattia.ts',35,57)
-    g.font='bold 21px monospace'
-    const lines=['const story = [','  "Windows XP",','  "HTML",','  "Automazione",','  "UniFE",','  "Progetti" ',']','animate(story)']
-    lines.forEach((s,i)=>{
-      g.fillStyle=i===7?orange:i%2?paper:'#c4aaff'
-      g.fillText(s,35,111+32*i)
-    })
-  }),3.95,2.71,[0,1.66,-.635])
-  m.finish(host)
-  m.box(orange,[.09,.21,.03],[-.25,.57,-.61])
-  const cursor=m.finish(host)
-  return(t:number)=>{cursor.visible=Math.sin(5*t)>=0}
-}
-
-export function code(host:T.Group) {
-  const m=new Parts()
-  m.box(ink,[4,3,.32],[0,1.86,0],.13)
-  m.box(violet,[4,.42,.33],[0,3.19,0],.09)
-  for(let i=0;i<3;i++)m.box([orange,paper,'#bb9cff'][i],[.14,.14,.08],[-1.69+i*.24,3.2,.17],.06)
-  m.finish(host)
-  const rows=Array.from({length:7},(_,i)=>{
-    const x=-1.63+(i%4)*.23
-    const y=2.67-i*.3
-    const width=i===6 ? .87 : [1.6,1.1,1.43,.67][i%4]
-    m.box(i%2?orange:violet,[.51,.115,.06],[.255,0,0],.02)
-    m.box(paper,[width,.115,.06],[.65+width/2,0,0],.02)
-    const row=m.finish(host)
-    row.position.set(x,y,.17)
-    return {row,end:.65+width}
-  })
-  m.box('#bb9cff',[.05,.2,.04],[0,0,0])
-  const caret=m.finish(host)
-  const playfield=arcade(host)
-  return (_t:number,cue:Arrival)=>{
-    caret.visible=cue.type>.09 && !cue.play
-    rows.forEach(({row,end},i)=>{
-      const part=T.MathUtils.clamp(6*cue.written-i+1,0,1)
-      row.scale.x=(1-cue.play)*(1-cue.hold*(1-part))
-      row.visible=row.scale.x>.001
-      if(part>0 && part<=1)caret.position.set(row.position.x+end*part+.08,row.position.y,.24)
-    })
-    playfield(cue)
-  }
-}
-
-// Two keystrokes land two different pieces. Split the meshes by row so the
-// remaining voxels can drop as a unit after the bottom row disappears.
-function arcade(host:T.Group){
-  const board=new T.Group()
-  host.add(board)
-  const m=new Parts(), cell=.46, lavender='#d6c5ff', lilac='#a383ff'
-  const step=T.MathUtils.smoothstep
-  const x=(col:number)=>(col-3.5)*cell
-  for(let i=0;i<9;i++)m.box('#324563',[.014,2.4,.02],[x(i-.5),1.2,0])
-  for(let i=0;i<6;i++)m.box('#324563',[3.7,.014,.02],[0,i*cell,0])
-  m.box(steel,[3.94,.09,.63],[0,-.03,.22],.04)
-  m.finish(board)
-  function cube(col:number,row:number,color:string){
-    m.box(color,[.442,.442,.44],[x(col),cell*(row+.5),.26],.052)
-    m.box(color,[.27,.27,.046],[x(col),cell*(row+.5),.485],.022)
-  }
-  const base=[violet,orange,orange,lavender,violet,lilac,lilac,'#6334ba'].map((color,col)=>{
-    cube(col,0,color)
-    const mesh=m.finish(board)
-    mesh.geometry.translate(-x(col),-cell/2,-.26)
-    mesh.position.set(x(col),cell/2,.26)
-    return mesh
-  })
-  for(const [col,h] of [[0,2],[3,1],[4,2],[7,1]]){
-    for(let i=1;i<=h;i++)cube(col,i,col===7?'#6334ba':col===3?lavender:violet)
-  }
-  const pile=m.finish(board)
-  const pieces=[orange,lilac].map((color,i)=>{
-    cube(3.5,0,color)
-    cube(4.5,0,color)
-    if(i===0)cube(3.5,1,color)
-    const mesh=m.finish(board)
-    mesh.geometry.translate(0,-cell/2,-.26)
-    return mesh
-  })
-  cube(1,1,orange)
-  const top=m.finish(board)
-  const score=label(board,print('+100',ink,lavender),1.55,.61,[0,1.91,.54])
-  const ok=label(board,print('> OK',violet,paper),1.02,.35,[1.22,2.73,.03])
-  return ({game:u,play}:Arrival)=>{
-    board.visible=play>0
-    if(!play)return
-    board.position.set(0,.46,.21)
-    board.scale.set(play,1,play)
-    const clear=step(u,.741,.82)
-    const drop=step(u,.8,.86)
-    pile.position.y=top.position.y=-cell*drop
-    top.visible=u>=.525
-    pieces.forEach((piece,i)=>{
-      const t=step(u,i ? .53 : .36,i ? .714 : .525)
-      piece.visible=t>0 && t<1
-      piece.scale.setScalar(step(t,0,.14))
-      piece.position.set(x(i?5:1)+(i?-1:1)*.52*(1-step(t,.02,.57)),cell*(3.74-3.24*t*t),.26)
-      piece.rotation.z=Math.PI*.5*(1-step(t,.13,.61))
-    })
-    base.forEach((mesh,col)=>{
-      mesh.visible=(col===1||col===2 ? u>=.525 : col===5||col===6 ? u>=.714 : true) && clear<1
-      mesh.material.emissive.setScalar(1.3*step(u,.713,.745))
-      mesh.position.z=.26+.65*clear
-      mesh.rotation.x=clear*2
-      mesh.scale.setScalar(1-clear)
-    })
-    score.scale.setScalar(step(u,.75,.81))
-    score.position.y=1.72+.45*step(u,.77,.94)
-    ok.scale.setScalar(step(u,.82,.86))
-  }
-}
-
-// Both displays use local canvas textures. Reveal the terminal output as Mattia types.
 export function workstation(host:T.Group,retro=false){
+  room(host,retro)
   const m=new Parts(), metal='#354158', shell='#181c2a', trim='#a383ff'
   const wood='#c18b62'
   m.box(wood,[5.28,.16,2.4],[0,1.12,.04],.065)
@@ -381,7 +322,7 @@ export function workstation(host:T.Group,retro=false){
   m.box(violet,[.66,.052,.04],[0,1.42,-.364],.02)
   m.finish(chair)
   const moveChair=(f:Arrival['finish'])=>{
-    chair.position.set(f.seatX-(retro ? 1.03 : .46)*f.stand,0,f.seatZ-.18*f.stand)
+    chair.position.set(f.seatX-(retro ? 1.03 : .79)*f.stand,0,f.seatZ-.18*f.stand)
     chair.rotation.y=f.yaw
   }
   if(retro){
@@ -451,6 +392,7 @@ export function workstation(host:T.Group,retro=false){
         g.fillText(line,28,87+i*39)
       })
     },640,360),2.39,1.375,[0,.02,.063])
+    if(side<0)panel.name='terminal'
     return panel
   })
   // Uncover the command as it is typed, then reveal both service states.

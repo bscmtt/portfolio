@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b101c">
-  <title>Mattia Boschini · Sistemistica e sviluppo software</title>
+  <title>Mattia Boschini · Sistemistica Linux e infrastrutture web</title>
   <meta name="description" content="Mattia Boschini, dall’automazione industriale ai server Linux di ComforTables e Dental. Infrastrutture web, sviluppo software e studi di Informatica a Ferrara.">
   <link rel="canonical" href="https://mattia-boschini.comfortables.eu/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mattia-boschini.comfortables.eu/">
   <meta property="og:locale" content="it_IT">
-  <meta property="og:title" content="Mattia Boschini · Sistemistica e sviluppo software">
-  <meta property="og:description" content="Dall’automazione industriale alle infrastrutture Linux. Il mio percorso e i progetti che seguo.">
+  <meta property="og:title" content="Mattia Boschini · Sistemistica Linux e infrastrutture web">
+  <meta property="og:description" content="Gestisco i server Linux di ComforTables e Dental. Il mio percorso dall’automazione industriale allo sviluppo web.">
   <meta property="og:image" content="https://mattia-boschini.comfortables.eu/portfolio.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -81,71 +81,130 @@
   <header>
     <a class="brand" href="#home"><img src="/mark.svg?v=mb-unito" width="49" height="32" alt="">bscmtt</a>
     <nav aria-label="Principale">
-      <a id="projects" href="#server">Progetti</a>
+      <a id="quick" href="#profilo" data-en="Quick profile">Profilo rapido</a>
+      <a id="skills" href="#server" data-en="Skills">Competenze</a>
+      <a id="projects" href="#sviluppo">Progetti</a>
       <a href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a id="resume" href="/Mattia-Boschini-IT.pdf" download>CV</a>
       <a id="contact" href="#oggi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span data-en="Contact">Contatti</span></a>
       <button id="lang" lang="en" aria-label="EN · English">EN</button>
     </nav>
   </header>
   <figure>
     <div id="view">
-      <img class="fallback" src="/pc.webp?v=6cap" srcset="/pc-small.webp?v=6cap 720w, /pc.webp?v=6cap 1080w" sizes="(max-width: 700px) min(100vw, 40svh), 53vw" fetchpriority="high" alt="">
+      <img class="fallback" src="/pc.webp?v=6final" srcset="/pc-small.webp?v=6final 720w, /pc.webp?v=6final 1080w" sizes="(max-width: 700px) min(100vw, 40svh), 53vw" fetchpriority="high" alt="">
     </div>
-    <figcaption>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 10V7L4 11l5 4v-3m-4-1C-5 24 31 18 20 9M12 5h4v4"/></svg>
-      <span>Trascina per ruotare</span>
-    </figcaption>
   </figure>
+  <dialog id="profilo" aria-labelledby="profile-name">
+    <div class="paper">
+      <div class="paper-bar">
+        <a class="brand" href="#home"><img src="/mark.svg?v=mb-unito" width="42" height="28" alt="">bscmtt</a>
+        <button id="quick-lang" type="button" aria-label="English">EN</button>
+        <button id="back" data-en="Back to 3D">Torna al 3D</button>
+      </div>
+      <div class="portrait">
+        <div>
+          <div class="folio" data-en="Linux systems &amp; web infrastructure">Sistemistica Linux e infrastrutture web</div>
+          <h2 id="profile-name">Mattia Boschini</h2>
+          <p data-en="I manage Linux servers for ComforTables and Dental, two projects I co-founded. I also build web applications and study computer science at the University of Ferrara.">Gestisco i server Linux di ComforTables e Dental, due progetti che ho cofondato. Sviluppo applicazioni web e studio Informatica all’Università di Ferrara.</p>
+          <div class="paper-links">
+            <a href="/Mattia-Boschini-IT.pdf" download data-en="Download CV">Scarica CV</a>
+            <button id="to-cases" data-en="Projects">Progetti</button>
+            <a href="mailto:mattia.boschini25@gmail.com">mattia.boschini25@gmail.com</a>
+            <a href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+        <img src="/pc.webp?v=6final" width="324" height="270" alt="" loading="lazy">
+      </div>
+      <div class="dossier">
+        <div class="bio">
+          <h3 data-en="Experience">Esperienza</h3>
+          <h4 data-en="Industrial automation · 3 years">Automazione industriale · 3 anni</h4>
+          <p data-en="As a technician, I diagnosed faults, maintained equipment and adjusted line parameters in an automated logistics facility. Working on those settings drew me back to programming.">Come tecnico in un impianto logistico automatizzato mi occupavo di diagnosi dei guasti, manutenzione e configurazione dei parametri di linea. Lavorare su quelle impostazioni mi ha riavvicinato alla programmazione.</p>
+          <h4>InvisionTech Group Srl</h4>
+          <p data-en="Systems administrator · Current role. I administer servers and the host node and manage hosting services in Plesk.">Sistemista · In corso. Amministro i server e il nodo e gestisco i servizi di hosting con Plesk.</p>
+          <h3 data-en="Education">Formazione</h3>
+          <p data-en="University of Ferrara, third year of computer science. Coursework includes algorithms, networks and databases. I hold a diploma in electromechanics.">Università di Ferrara, terzo anno di Informatica. Studio algoritmi, reti e basi di dati. Ho un diploma in elettromeccanica.</p>
+          <h3 data-en="Technical skills">Competenze tecniche</h3>
+          <p data-en="I configure Nginx reverse proxies, virtual hosts, DNS records, TLS certificates and SSH access. I use Vue for interfaces and Strapi for APIs.">Configuro reverse proxy Nginx, virtual host, record DNS, certificati TLS e accessi SSH. Uso Vue per le interfacce e Strapi per le API.</p>
+        </div>
+        <div class="cases">
+          <h3 tabindex="-1" id="case-list" data-en="Projects and my role">Progetti e contributo personale</h3>
+          <p class="note" data-en="The scenes illustrate sample cases and use no customer data.">Le scene mostrano esempi e non usano dati dei clienti.</p>
+          <div class="case">
+            <h4>ComforTables</h4>
+            <p data-en="Restaurants need to coordinate orders across the dining room and kitchen. I co-founded ComforTables and manage its Linux servers, monitoring and backups.">In un ristorante, sala e cucina devono coordinare le comande. Ho cofondato ComforTables e ne gestisco i server Linux, il monitoraggio e i backup.</p>
+            <details><summary data-en="How a request reaches the application">Come arriva una richiesta all’applicazione</summary>
+              <p data-en="I configure Nginx to forward web requests to the API, which reads the menu from the database.">Configuro Nginx come reverse proxy. Quando un cliente apre il menu, Nginx inoltra la richiesta all’API che legge i piatti dal database.</p>
+            </details>
+          </div>
+          <div class="case">
+            <h4>Dental</h4>
+            <p data-en="Dental practices need to schedule visits without losing track of availability. I co-founded Dental and manage its Linux infrastructure and backups.">Per organizzare le visite, uno studio dentistico deve sapere quali orari sono disponibili. Ho cofondato Dental e ne gestisco l’infrastruttura Linux e i backup.</p>
+          </div>
+          <div class="case">
+            <h4>ComfortAI</h4>
+            <p data-en="I extract text from documents with PaddleOCR and use local models in Ollama to organise it into JSON fields.">Estraggo il testo dai documenti con PaddleOCR e uso modelli locali in Ollama per organizzarlo in campi JSON.</p>
+          </div>
+          <div class="case">
+            <h4 data-en="Inside this portfolio">Dentro questo portfolio</h4>
+            <p data-en="The 3D scenes use TypeScript and Three.js. Static images keep the story readable without WebGL. The public repository shows how the models are built and how the fallback works.">Le scene 3D usano TypeScript e Three.js. Senza WebGL, le immagini statiche permettono di seguire il racconto. Nel codice pubblico puoi vedere come sono costruiti i modelli e come funziona il caricamento delle immagini.</p>
+            <details><summary data-en="Why static images are included">Perché ci sono anche immagini statiche</summary>
+              <p data-en="I chose to keep the text and navigation in HTML. The 3D module loads separately when WebGL 2 is available. If the graphics context is lost, the page displays the image for the current chapter.">Ho mantenuto testi e navigazione in HTML. Il modulo 3D si carica separatamente quando WebGL 2 è disponibile. Se il browser perde il contesto grafico, la pagina mostra l’immagine del capitolo corrente.</p>
+            </details>
+            <a href="https://github.com/bscmtt/portfolio" target="_blank" rel="noopener noreferrer" data-en="Read the code on GitHub ↗">Leggi il codice su GitHub ↗</a>
+          </div>
+          <a class="write" href="mailto:mattia.boschini25@gmail.com" data-en="Discuss a project or a role →">Parliamo di un progetto o di un ruolo →</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <main>
     <section id="home"><article>
-      <h1>Mattia Boschini</h1>
-      <p class="role" data-en="Systems administration &amp; software development">Sistemistica e sviluppo software</p>
-      <p data-en="At 12, I was editing game files on my first Windows XP PC. Today I study computer science and run Linux servers for two projects I co-founded.">A 12 anni modificavo i file dei giochi sul mio primo PC con Windows XP. Oggi studio Informatica e gestisco i server Linux di due progetti che ho cofondato.</p>
+      <h1>Mattia <br>Boschini</h1>
+      <p class="role" data-en="Linux systems &amp; web infrastructure">Sistemistica Linux e infrastrutture web</p>
+      <p data-en="At twelve I changed values in game files, then restarted the game to see how things moved. My first scripts and HTML pages came next.">A dodici anni cambiavo un valore nei file di un gioco e lo riaprivo per vedere come si muovevano gli oggetti. Poi sono arrivati i primi script e le prime pagine HTML.</p>
       <a class="go" href="#codice" data-en="My story">Il mio percorso</a>
-      <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Profile PDF">Profilo PDF</a>
+      <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Download CV">Scarica CV</a>
     </article></section>
     <section id="codice"><article>
-      <h2 data-en="Automation">Automazione</h2>
-      <p class="lead" data-en="Diploma in electromechanics.">Diploma in elettromeccanica.</p>
-      <p data-en="Three years as a technician at an automated logistics facility.">Tre anni come tecnico in un impianto logistico automatizzato.</p>
-      <p data-en="Fault diagnosis, maintenance and production line configuration.">Diagnosi dei guasti, manutenzione e configurazione dei parametri di linea.</p>
-      <p class="aside" data-en="In my spare time, I built PCs, repaired hardware and recovered data.">Nel tempo libero, assemblaggio di PC, riparazioni hardware e recupero dati.</p>
+      <h2 data-en="Industrial automation">Automazione industriale</h2>
+      <p data-en="After my electromechanics diploma, I spent three years as a technician at an automated logistics facility.">Dopo il diploma in elettromeccanica ho lavorato per tre anni come tecnico in un impianto logistico automatizzato.</p>
+      <p data-en="When the conveyor stopped, I tracked down the fault and got it moving again. I also maintained the equipment and configured line parameters.">Quando la linea si fermava, cercavo il guasto e la rimettevo in funzione. Mi occupavo anche di manutenzione e configurazione dei parametri di linea.</p>
     </article></section>
     <section id="studio"><article>
-      <h2 data-en="Computer science">Informatica</h2>
-      <p data-en="Working at the facility rekindled my interest in software, so I decided to return to education.">Lavorando sull’impianto ho ritrovato l’interesse per il software e ho deciso di riprendere gli studi.</p>
-      <p class="study" data-en="University of Ferrara · Year 3">Università di Ferrara · Terzo anno</p>
+      <h2 data-en="Back to university">Tornare a studiare</h2>
+      <p data-en="Configuring the production line got me interested in programming again. I decided to study computer science in Ferrara.">Configurando i parametri della linea ho ritrovato il gusto di programmare. Ho deciso di iscrivermi a Informatica a Ferrara.</p>
+      <p class="study" data-en="University of Ferrara · Computer Science · Year 3">UniFE · Informatica L-31 · Terzo anno</p>
       <ul class="aside">
         <li data-en="Programming — C, Java, Python">Programmazione — C, Java, Python</li>
-        <li data-en="Algorithms and data structures">Algoritmi e strutture dati</li>
-        <li data-en="Databases and networks">Basi di dati e reti</li>
+        <li data-en="Algorithms, data structures and complexity">Algoritmi, strutture dati e complessità</li>
+        <li data-en="Relational databases, SQL and computer networks">Basi di dati relazionali, SQL e reti di calcolatori</li>
       </ul>
     </article></section>
     <section id="server"><article>
-      <h2 data-en="Systems &amp; web infrastructure">Sistemistica e infrastrutture web</h2>
-      <p><strong data-en="Co-founder of ComforTables and Dental.">Cofondatore di ComforTables e Dental.</strong></p>
-      <p data-en="We build management software for restaurants and dental practices. I manage Linux infrastructure, web services and server security.">Due gestionali dedicati alla ristorazione e agli studi dentistici. Mi occupo delle infrastrutture Linux, dei servizi web e della sicurezza dei server.</p>
+      <h2 data-en="Systems administration">Sistemi e infrastrutture</h2>
+      <p><strong data-en="Systems administrator · InvisionTech Group">Sistemista · InvisionTech Group</strong></p>
+      <p data-en="I currently administer servers and the host node and manage web hosting in Plesk.">Oggi amministro i server e il nodo di InvisionTech. Gestisco i servizi di hosting con Plesk.</p>
+      <p class="aside" data-en="For ComforTables and Dental">Per ComforTables e Dental</p>
       <dl>
-        <dt data-en="Systems">Sistemi</dt><dd data-en="Linux, VPS, virtualization, Docker">Linux, VPS, virtualizzazione, Docker</dd>
-        <dt>Hosting</dt><dd data-en="Nginx, Plesk, virtual hosts, DNS and TLS">Nginx, Plesk, virtual host, DNS e TLS</dd>
-        <dt data-en="Security">Sicurezza</dt><dd data-en="SSH, permissions, firewalls">SSH, permessi, firewall</dd>
-        <dt data-en="Ops">Gestione</dt><dd data-en="Monitoring and backups">Monitoraggio e backup</dd>
+        <dt>Linux</dt><dd data-en="SSH access, permissions, firewall rules">Accessi SSH, permessi, regole firewall</dd>
+        <dt>Web</dt><dd data-en="Nginx reverse proxies, DNS records and TLS certificates">Reverse proxy Nginx, record DNS e certificati TLS</dd>
+        <dt data-en="Operations">Gestione</dt><dd data-en="Log analysis, monitoring and backups">Analisi dei log, monitoraggio e backup</dd>
       </dl>
-      <p class="aside" data-en="Ongoing collaboration with InVisonTech Group Srl.">Collaborazione in corso con InVisonTech Group Srl.</p>
     </article></section>
-    <section id="sviluppo"><article>
-      <h2 data-en="Software and AI">Sviluppo e AI</h2>
-      <p data-en="I build web applications and integrate AI models into my projects.">Sviluppo applicazioni web e integro modelli di intelligenza artificiale nei miei progetti.</p>
+    <section class="project" id="sviluppo"><article>
+      <h2 data-en="Projects">Progetti</h2>
       <dl>
-        <dt>Web</dt><dd data-en="JavaScript, Vue, Strapi, APIs">JavaScript, Vue, Strapi, API</dd>
-        <dt data-en="Local AI">AI locale</dt><dd data-en="Ollama, OCR, document processing">Ollama, OCR, elaborazione documentale</dd>
-        <dt data-en="AI-assisted development">Sviluppo assistito</dt><dd data-en="Codex, Claude Code, code review and testing">Codex, Claude Code, revisione e test</dd>
+        <dt>ComforTables</dt><dd data-en="Co-founder. Real-time orders for restaurants.">Cofondatore. Gestione delle comande in tempo reale per la ristorazione.</dd>
+        <dt>Dental</dt><dd data-en="Co-founder. Patient records and scheduling for dental practices.">Cofondatore. Anagrafiche e agenda per studi dentistici.</dd>
+        <dt>ComfortAI</dt><dd data-en="I extract structured data from documents using OCR and local language models.">Estraggo dati strutturati dai documenti con OCR e modelli linguistici locali.</dd>
+        <dt>InvisionTech Group</dt><dd data-en="Systems administrator · Hosting and servers, Verona.">Sistemista · Hosting e server, Verona.</dd>
       </dl>
-      <p class="aside" data-en="In ComfortAI, I work on automating the extraction and structuring of data from documents.">In ComfortAI lavoro sull’estrazione e sulla strutturazione automatica dei dati dai documenti.</p>
     </article></section>
     <section id="oggi"><article>
-      <h2><span data-en="Let’s work together">Lavoriamo insieme</span><span class="question" data-en=".">?</span></h2>
-      <p data-en="A project, a collaboration or a job opportunity. Let’s talk.">Un progetto, una collaborazione o un’opportunità professionale. Parliamone.</p>
+      <h2 data-en="Nice to meet you, I'm Mattia">Piacere, Mattia</h2>
+      <p data-en="Working on a project or looking for someone to join your team? Email me.">Hai un progetto in mente o cerchi qualcuno per il tuo team? Scrivimi.</p>
       <div class="email">
         <a href="mailto:mattia.boschini25@gmail.com">mattia.boschini25@gmail.com</a>
         <button id="copy" aria-label="Copia email" title="Copia email" hidden>
@@ -156,17 +215,10 @@
         <span role="status"></span>
       </div>
       <a class="github" href="https://github.com/bscmtt" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Profile PDF">Profilo PDF</a>
+      <a class="pdf" href="/Mattia-Boschini-IT.pdf" download data-en="Download CV">Scarica CV</a>
     </article></section>
   </main>
-  <nav class="timeline" aria-label="Capitoli">
-    <a href="#home" aria-current="step"><b>00</b><span data-en="Profile">Profilo</span></a>
-    <a href="#codice"><b>01</b><span data-en="Automation">Automazione</span></a>
-    <a href="#studio"><b>02</b><span data-en="Computer science">Informatica</span></a>
-    <a href="#server"><b>03</b><span data-en="Web infrastructure">Sistemi web</span></a>
-    <a href="#sviluppo"><b>04</b><span data-en="Software and AI">Sviluppo e AI</span></a>
-    <a href="#oggi"><b>05</b><span data-en="Contact">Contatti</span></a>
-  </nav>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

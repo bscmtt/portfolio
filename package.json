@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node tests/portfolio.mjs"
+    "test": "node tests/portfolio.mjs && node tests/interactive.mjs && node tests/profile-check.mjs && node tests/motion.mjs"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.2.0",

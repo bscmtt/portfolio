@@ -93,6 +93,57 @@ export function desktop() {
   })
 }
 
+// A single reusable CRT texture. The keyboard and simulation use the same clock.
+export function physicsPreview(background:T.CanvasTexture){
+  const map=texture(g=>g.drawImage(background.image,0,0))
+  const g=(map.image as HTMLCanvasElement).getContext('2d')!
+  let frame=-1
+  function draw(show:number){
+    const next=Math.round(Math.min(show,.62)*120)
+    if(next===frame)return
+    frame=next
+    g.drawImage(background.image,0,0)
+    if(next>=74){map.needsUpdate=true;return}
+    const t=next/120
+    const applied=t>=.175
+    g.save()
+    g.globalAlpha=1-T.MathUtils.smoothstep(t,.55,.615)
+    g.fillStyle='#153977'
+    g.fillRect(77,33,408,304)
+    g.fillStyle='#2963ce'
+    g.fillRect(80,36,402,42)
+    g.fillStyle='white'
+    g.font='bold 30px monospace'
+    g.fillText('game.cfg',93,67)
+    g.fillStyle='#f27849'
+    g.fillRect(447,42,27,27)
+    g.fillStyle='#121f36'
+    g.fillRect(81,78,400,255)
+    g.fillStyle='#bbecfd'
+    g.font='bold 43px monospace'
+    g.fillText('jump =',98,128)
+    const value=t<.068?'2':t<.109?'':t<.142?'1':'12'
+    g.fillStyle=applied?'#8bffbd':'#ffb255'
+    g.fillText(value+(applied?'':'_'),285,128)
+    g.fillStyle='#466387'
+    g.fillRect(97,300,367,4)
+    const cycle=applied?(t-.175)/.245:t/.175
+    const arc=cycle<1?cycle:Math.min(1,(cycle-1)/.55)
+    const height=applied?(cycle<1?115:35):20
+    const y=281-height*4*arc*(1-arc)
+    const x=applied?151+241*Math.min(1,cycle/1.55):151
+    g.fillStyle='#081523'
+    g.beginPath();g.ellipse(x,297,18+(281-y)*.06,4,0,0,Math.PI*2);g.fill()
+    g.fillStyle='#ff8a40'
+    g.beginPath();g.arc(x,y,19,0,Math.PI*2);g.fill()
+    g.fillStyle='#ffe0a6'
+    g.beginPath();g.arc(x-6,y-7,5,0,Math.PI*2);g.fill()
+    g.restore()
+    map.needsUpdate=true
+  }
+  return {map,draw}
+}
+
 export function print(text: string, background: string, color: string) {
   return texture(g => {
     g.fillStyle = background

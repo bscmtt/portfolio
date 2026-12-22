@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
@@ -27,10 +28,8 @@ async function open(width,height,webgl=false) {
   return page
 }
 async function chapter(page,i) {
-  const link=page.locator('.timeline a').nth(i)
-  await link.click()
+  await page.locator('section').nth(i).evaluate(el=>el.scrollIntoView({behavior:'instant'}))
   await page.locator('section').nth(i).locator('xpath=self::*[contains(@class,"active")]').waitFor({timeout:4000})
-  assert.equal(await link.getAttribute('aria-current'),'step')
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
 }
 try {
@@ -42,9 +41,18 @@ try {
     if(render) {
       const data=await desktop.locator('canvas').evaluate(el=>el.toDataURL('image/webp',.94))
       await writeFile('public/'+name+'.webp',Buffer.from(data.split(',')[1],'base64'))
-    } else await desktop.screenshot({path:'/private/tmp/mattia-desktop-'+i+'.png'})
+      if(i===0){
+        const small=await desktop.locator('canvas').evaluate(el=>{
+          const c=document.createElement('canvas')
+          c.width=720;c.height=600
+          c.getContext('2d').drawImage(el,0,0,c.width,c.height)
+          return c.toDataURL('image/webp',.9)
+        })
+        await writeFile('public/pc-small.webp',Buffer.from(small.split(',')[1],'base64'))
+      }
+    } else await desktop.screenshot({path:tmpdir()+'/mattia-desktop-'+i+'.png'})
   }
-  assert.equal(await desktop.locator('#oggi h2').innerText(),'Lavoriamo insieme?')
+  assert.equal(await desktop.locator('#oggi h2').innerText(),'Piacere, Mattia')
   assert.deepEqual(await desktop.locator('section').evaluateAll(nodes=>nodes.map(el=>el.id)),
     ['home','codice','studio','server','sviluppo','oggi'])
   assert.equal(await desktop.locator('#view').getAttribute('data-arrival'),'')
@@ -53,18 +61,18 @@ try {
   assert.equal(await desktop.evaluate(()=>window.copied),await desktop.locator('.email a').textContent())
   assert.equal(await desktop.locator('.email [role=status]').textContent(),'Copiata')
   await desktop.keyboard.press('ArrowLeft')
-  await desktop.waitForSelector('a[aria-current][href="#sviluppo"]')
+  await desktop.waitForSelector('#sviluppo.active')
   await desktop.click('#lang')
   assert.equal(await desktop.locator('html').getAttribute('lang'),'en')
   await desktop.click('.brand')
   await desktop.click('#projects')
-  await desktop.waitForSelector('#server.active')
+  await desktop.waitForSelector('#sviluppo.active')
   assert.match(await desktop.locator('meta[name=description]').getAttribute('content'),/computer science/)
   await desktop.locator('#lang').focus()
   await desktop.keyboard.press('Tab')
-  assert.equal(await desktop.locator(':focus').getAttribute('href'),'#home')
-  assert.equal(await desktop.locator('section.active').getAttribute('id'),'server')
-  assert.equal(await desktop.locator('.timeline a').count(),6)
+  assert.ok(await desktop.locator('#explore').isHidden())
+  assert.equal(await desktop.locator('section.active').getAttribute('id'),'sviluppo')
+  assert.equal(await desktop.locator('.timeline a').count(),0)
   assert.equal(await desktop.locator('#home .pdf').getAttribute('href'),'/Mattia-Boschini-EN.pdf')
   assert.match(await desktop.locator('#sviluppo').innerText(),/ComfortAI/)
   await desktop.goto(base+'#pc')
@@ -79,7 +87,7 @@ try {
   await desktop.waitForSelector('html[lang="en"]')
   await desktop.click('#lang')
   await desktop.close()
-  if(!render)for(const [w,h] of [[1440,900],[1024,768],[768,1024],[390,844],[360,740],[320,568],[844,390],[640,360],[360,760],[568,320]]) {
+  if(!render)for(const [w,h] of [[1920,1080],[360,800],[1440,900],[1024,768],[768,1024],[390,844],[360,740],[320,568],[844,390],[640,360],[360,760],[568,320]]) {
     const page=await open(w,h)
     for(let j=0;j<12;j++){
       if(j===6)await page.click('#lang')
@@ -89,11 +97,11 @@ try {
         const rect=sel=>document.querySelector(sel).getBoundingClientRect()
         const text=rect('section:nth-child('+(i+1)+') article')
         const view=rect('#view')
-        return [text.top-rect('header').bottom,rect('.timeline').top-text.bottom,
+        return [text.top-rect('header').bottom,innerHeight-text.bottom,innerWidth-text.right,
           view.left<text.right-2 ? view.top-text.bottom : 100,innerWidth-document.documentElement.scrollWidth]
       },i)
       if(Math.min(...bounds)<-1)errors.push([w,h,j,bounds])
-      if(j<6 && (w===390 || w===320))await page.screenshot({path:'/private/tmp/mattia-'+w+'-'+i+'.png'})
+      if(j<6 && (w===390 || w===320))await page.screenshot({path:tmpdir()+'/mattia-'+w+'-'+i+'.png'})
     }
     await page.close()
   }
@@ -102,13 +110,13 @@ try {
     await boot.goto(base,{waitUntil:'domcontentloaded'})
     await boot.waitForSelector('#startup .boot-machine')
     await boot.waitForTimeout(660)
-    await boot.screenshot({path:'/private/tmp/mattia-start.png'})
+    await boot.screenshot({path:tmpdir()+'/mattia-start.png'})
     await boot.waitForSelector('#startup',{state:'detached',timeout:5000})
     await boot.waitForSelector('figure.ready')
     await boot.waitForTimeout(500)
-    await boot.screenshot({path:'/private/tmp/mattia-ready.png'})
+    await boot.screenshot({path:tmpdir()+'/mattia-ready.png'})
     await boot.reload({waitUntil:'domcontentloaded'})
-    await boot.touchscreen.tap(155,350)
+    assert.equal(await boot.locator('#startup').count(),0)
     await boot.waitForSelector('#startup',{state:'detached',timeout:700})
     await boot.close()
     const mobile=await open(390,844,true)
@@ -122,11 +130,11 @@ try {
     }
     await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
     await mobile.waitForSelector('#view[data-arrival="2"]',{timeout:14000})
-    assert.ok(Date.now()-before>1100)
+    assert.ok(Date.now()-before<5000, 'First stop took too long')
     assert.equal(await mobile.locator('section.active').getAttribute('id'),'codice')
     assert.ok(await mobile.locator('canvas').evaluate(el=>el.width<=el.clientWidth*1.5))
-    await mobile.screenshot({path:'/private/tmp/mattia-touch.png'})
-    await mobile.tap('.timeline a[href="#studio"]')
+    await mobile.screenshot({path:tmpdir()+'/mattia-touch.png'})
+    await chapter(mobile,2)
     await mobile.waitForSelector('#view[data-arrival="3"]',{timeout:14000})
     await mobile.setViewportSize({width:640,height:360})
     await mobile.waitForFunction(()=>document.querySelector('#studio article').getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom)
@@ -136,8 +144,8 @@ try {
     await mobile.tap('.brand')
     await mobile.waitForSelector('#home.active',{timeout:2000})
     await mobile.tap('#projects')
-    await mobile.waitForSelector('#server.active',{timeout:2000})
-    await mobile.waitForSelector('#view[data-arrival="4"]')
+    await mobile.waitForSelector('#sviluppo.active',{timeout:2000})
+    await mobile.waitForSelector('#view[data-arrival="5"]')
     await mobile.close()
     const page=await open(1160,780,true)
     await page.emulateMedia({reducedMotion:'no-preference'})
@@ -146,27 +154,26 @@ try {
     await page.waitForSelector('#codice.active')
     await page.mouse.wheel(0,1250)
     await page.waitForFunction(()=>Number(document.documentElement.style.getPropertyValue('--flight'))>.85)
-    await page.screenshot({path:'/private/tmp/mattia-fall.png'})
+    await page.screenshot({path:tmpdir()+'/mattia-fall.png'})
     await page.waitForSelector('#view[data-arrival="3"]')
     assert.equal(await page.locator('section.active').getAttribute('id'),'studio')
-    assert.equal(await page.locator('.timeline [aria-current]').getAttribute('href'),'#studio')
     await page.keyboard.press('ArrowLeft')
     await page.waitForSelector('#view[data-arrival="2"]')
-    await page.click('.timeline a[href="#studio"]')
+    await page.keyboard.press('ArrowDown')
     await page.waitForSelector('#view[data-arrival="3"]')
     for(const [id,station] of [['server',4],['sviluppo',5],['oggi',6]]){
-      await page.click('.timeline a[href="#'+id+'"]')
+      await page.keyboard.press('ArrowDown')
       await page.waitForSelector('#view[data-arrival="'+station+'"]',{timeout:14000})
       if(process.env.CAPTURE_ACTIONS){
         await page.waitForTimeout(1400)
-        await page.screenshot({path:'/private/tmp/mattia-action-'+id+'.png'})
+        await page.screenshot({path:tmpdir()+'/mattia-action-'+id+'.png'})
       }
     }
     const finishStarted=Date.now()
     await page.waitForSelector('#oggi.active',{timeout:14000})
     await page.waitForFunction(()=>getComputedStyle(document.querySelector('#oggi article')).opacity==='1')
     await page.waitForSelector('#view[data-arrival=""]',{timeout:14000})
-    assert.ok(Date.now()-finishStarted>5600)
+    assert.ok(Date.now()-finishStarted < 5000, 'Final gesture exceeds its time budget')
     await page.waitForTimeout(350)
     assert.equal(await page.locator('#view').getAttribute('data-arrival'),'')
     await page.click('.brand')

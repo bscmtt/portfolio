@@ -4,32 +4,32 @@ import { Parts } from './models'
 const smooth=T.MathUtils.smoothstep
 export const deckHeight=.197
 
-export function skating(stage:number,p:number,direction:number){
+// All poses depend on distance along the road, so a reversal retraces the trick.
+export function skating(stage:number,p:number,meters:number){
   const u=p-stage
-  const ride=stage===0 || stage===2 ? 0 : smooth(u,.055,.19)*(1-smooth(u,.825,.96))
-  const forward=(1+direction)*.5
-  const beat=(t:number)=>smooth(t,.115,.22)*(1-smooth(t,.31,.43))
-  // Between UniFE and the rack, clear the shoes before the deck rolls.
-  // Use chapter progress so reversing a swipe retraces the same trick.
-  const flipTime=stage===3 ? u : 0
-  const lift=T.MathUtils.clamp((flipTime-.265)/.53,0,1)
+  const ride=smooth(u,.045,.18)*(1-smooth(u,.82,.955))
+  const trick=stage===2
+  const kickflip=false
+  const launch=trick ? .328 : 2
+  const land=launch+.398
+  const lift=T.MathUtils.clamp((u-launch)/(land-launch),0,1)
   const jump=4*lift*(1-lift)
-  const release=smooth(flipTime,.285,.405)*(1-smooth(flipTime,.64,.755))
-  const spin=T.MathUtils.clamp((flipTime-.335)/.385,0,1)
-  const flip=2*Math.PI*(spin-.72*Math.sin(2*Math.PI*spin)/(2*Math.PI))
-  const preload=smooth(flipTime,.16,.245)*(1-smooth(flipTime,.255,.34))
-  const landing=smooth(flipTime,.735,.797)*(1-smooth(flipTime,.8,.89))
-  const flick=smooth(flipTime,.287,.36)*(1-smooth(flipTime,.36,.51))
-  const push=(forward*beat(u)+(1-forward)*beat(1-u))*(stage===3 ? 1-smooth(u,.14,.245) : 1)
-  const stroke=forward*smooth(u,.19,.33)+(1-forward)*smooth(1-u,.19,.33)
-  const manual=stage===5 ? smooth(u,.39,.53)*(1-smooth(u,.69,.8)) : 0
-  const kickPitch=.31*smooth(flipTime,.225,.301)*(1-smooth(flipTime,.31,.435))
-    -.13*smooth(flipTime,.652,.744)*(1-smooth(flipTime,.744,.802))
-  const pitch=kickPitch+direction*.24*manual
-  // Rotate about the loaded truck until the wheels leave the surface.
+  const pop=smooth(u,launch-.05,launch+.024)*(1-smooth(u,launch+.029,launch+.189))
+  const catchBoard=smooth(lift,.63,.87)
+  const release=kickflip ? smooth(lift,.025,.21)*(1-catchBoard) : 0
+  const flip=kickflip ? Math.PI*2*smooth(lift,.125,.78) : 0
+  const preload=smooth(u,launch-.144,launch-.03)*(1-smooth(u,launch-.03,launch+.035))
+  const landing=smooth(u,land-.043,land+.032)*(1-smooth(u,land+.032,land+.147))
+  const flick=kickflip ? smooth(lift,.03,.24)*(1-smooth(lift,.27,.54)) : 0
+  // The foot sweeps backwards by the distance the wheels travel in contact.
+  const stroke=smooth(meters,1.87,3.10)
+  const push=smooth(meters,.69,1.92)*(1-smooth(meters,3.05,4.52))
+  const manual=0
+  const pitch=.345*pop-.088*catchBoard*(1-smooth(lift,.86,1))+.18*manual
   const pivot=.48*Math.abs(Math.sin(pitch))*(1-jump)
-  const carve=Math.sin(2*Math.PI*u)
-  return {ride,push,stroke,air:jump,pitch,pivot,manual,carve,direction,flip,release,flick,bend:.62*preload+.55*landing+.22*jump}
+  const carve=Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2
+  return {ride,push,stroke,air:jump,pitch,pivot,manual,carve,direction:1,flip,release,flick,
+    bend:.76*preload+.86*landing+.41*jump,landing}
 }
 export type Ride=ReturnType<typeof skating>
 
@@ -68,17 +68,11 @@ export function skateboard(root:T.Group){
     axle.position.set(.48*s,-.124,0)
     return axle
   })
-  function roll({ride,flip,release}:Ride,x:number,coast=0){
-    if(coast){
-      ride=1
-      x+=coast
-    }
-    deck.visible=ride>0
-    if(!ride)return
+  function roll({flip,release}:Ride,x:number){
     deck.rotation.set(-flip,0,0)
     deck.position.set(0,-.27*release,0)
-    deck.scale.set(ride,ride,ride)
-    for(const wheel of wheels)wheel.rotation.z=-x/(.073*1.35)
+    deck.scale.setScalar(1)
+    for(const wheel of wheels)wheel.rotation.z=-x/(.073*root.scale.x)
   }
   return {roll,deck}
 }
