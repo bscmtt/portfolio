@@ -39,13 +39,28 @@ try {
   for(const [i,name] of ['pc','line','books','rack','code','mac'].entries()){
     await chapter(desktop,i)
     if(render) {
-      const data=await desktop.locator('canvas').evaluate(el=>el.toDataURL('image/webp',.94))
+      // Bake the same edge fade the page applies to the live canvas.
+      const data=await desktop.locator('canvas').evaluate(el=>{
+        const c=document.createElement('canvas')
+        c.width=el.width;c.height=el.height
+        const g=c.getContext('2d')
+        g.drawImage(el,0,0)
+        g.globalCompositeOperation='destination-in'
+        for(const [x,y,stops] of [[c.width,0,[[0,0],[.11,1],[.89,1],[1,0]]],[0,c.height,[[.9,1],[1,0]]]]){
+          const fade=g.createLinearGradient(0,0,x,y)
+          for(const [at,alpha] of stops)fade.addColorStop(at,`rgba(0,0,0,${alpha})`)
+          g.fillStyle=fade
+          g.fillRect(0,0,c.width,c.height)
+        }
+        window.faded=c
+        return c.toDataURL('image/webp',.94)
+      })
       await writeFile('public/'+name+'.webp',Buffer.from(data.split(',')[1],'base64'))
       if(i===0){
-        const small=await desktop.locator('canvas').evaluate(el=>{
+        const small=await desktop.evaluate(()=>{
           const c=document.createElement('canvas')
           c.width=720;c.height=600
-          c.getContext('2d').drawImage(el,0,0,c.width,c.height)
+          c.getContext('2d').drawImage(window.faded,0,0,c.width,c.height)
           return c.toDataURL('image/webp',.9)
         })
         await writeFile('public/pc-small.webp',Buffer.from(small.split(',')[1],'base64'))

@@ -107,7 +107,7 @@ function paint(value:number) {
 function showFallback(){
   if(current===0 && fallback.srcset===homeSources)return
   fallback.srcset=current===0?homeSources:''
-  fallback.src=['/pc.webp','/line.webp','/books.webp','/rack.webp','/code.webp','/mac.webp'][current]+'?v=6final'
+  fallback.src=['/pc.webp','/line.webp','/books.webp','/rack.webp','/code.webp','/mac.webp'][current]+'?v=7'
 }
 // Keep normal skating between neighbours, skip intermediate scenes on shortcuts.
 document.querySelectorAll<HTMLAnchorElement>('header a[href^="#"]').forEach(link=>{

@@ -57,9 +57,13 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     world.add(mesh)
     return mesh
   }
+  // A changing light count recompiles every shader mid-ride. Dark spares keep it constant.
+  // Four is the most that neighbouring rooms ever light together.
+  const spares=Array.from({length:4},()=>new T.PointLight(0,0,1))
+  world.add(...spares)
   let quality=1,slow=0
   const builders = [(root:T.Group)=>workstation(root,true),(root:T.Group)=>{platform(root);return experience(root)},desk,systems,projects,workstation]
-  const models = new Map<number,{root:T.Group, tick:(t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3,second:T.Vector3)=>void, contact:ReturnType<typeof shade>}>()
+  const models = new Map<number,{root:T.Group, tick:(t:number,cue:Arrival,hand:T.Vector3,opening:T.Vector3,second:T.Vector3)=>void, contact:ReturnType<typeof shade>, lights:number}>()
   function prepare(id:number) {
     const cached=models.get(id)
     if(cached)return cached
@@ -69,7 +73,7 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     const contact=shade(6.7,6.7)
     world.add(root)
     root.visible=contact.visible=false
-    const model={root,tick,contact}
+    const model={root,tick,contact,lights:root.getObjectsByProperty('isPointLight',true).length}
     models.set(id,model)
     return model
   }
@@ -108,17 +112,20 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
   let city=0
   // World stations are one-based. The first desk is at x=0.
   let goal=initial+1, progress=initial+1, speed=0
-  // Build neighbours between gestures instead of merging geometry during a run.
+  // Build scenes and shaders at the stops, nearest first, never during a run.
   let pending=false
-  function warmNeighbours(){
+  function warmScenes(){
     if(pending || document.hidden || !context)return
     const id=Math.max(0,Math.round(progress)-1)
-    const next=[id+1,id-1].find(i=>i>=0 && i<builders.length && !models.has(i))
+    const next=[1,2,-1,3,4,5,-2,-3,-4,-5].map(d=>id+d).find(i=>i>=0 && i<builders.length && !models.has(i))
     if(next===undefined)return
     pending=true
     const warm=()=>{
       pending=false
-      if(Math.abs(goal-progress)<.01 && context && !document.hidden)prepare(next)
+      if(Math.abs(goal-progress)<.01 && context && !document.hidden){
+        prepare(next)
+        renderer.compile(world,camera)
+      }
     }
     if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:800})
     else setTimeout(warm,180)
@@ -176,7 +183,7 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
       seconds=0
     }
     if(settled>=0 && (station!==1 || !document.documentElement.classList.contains("starting"))) seconds+=dt
-    if(settled>=0 && seconds<1)warmNeighbours()
+    if(settled>=0)warmScenes()
     const active=settled>=0 && seconds<duration(station) ? String(settled) : ''
     if(view.dataset.arrival!==active) view.dataset.arrival=active
     const weight=settled===station ? 1-smooth(gapHere,.035,.155) : 0
@@ -297,6 +304,9 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
       tick(t,localCue,hand,opening,second)
       if(i===3 && cue.drawer.reach)grasp(1,second,cue.drawer.reach)
     }
+    let free=spares.length
+    for(const {root,lights} of models.values())if(root.visible)free-=lights
+    spares.forEach((light,i)=>light.visible=i<free)
     handshake(f)
     const greeting=f.greeting
     const phaseNameFinal=f.offer>.995 && greeting>.98?'done':f.offer>0?'reach':''
@@ -315,7 +325,7 @@ export function scene(view: HTMLElement, motion: MediaQueryList, initial: number
     route(runner,camera.position.z-bend(camera.position.x))
     fog.near=mix(18,8,full)
     const sx=mix(1,expandX,full),sy=mix(1,expandY,full)
-    canvas.style.maskImage=full===1?'none':`linear-gradient(to right,rgba(0,0,0,${full}) 0%,black 11%,black 89%,rgba(0,0,0,${full}) 100%)`
+    canvas.style.maskImage=full===1?'none':`linear-gradient(to right,rgba(0,0,0,${full}) 0%,black 11%,black 89%,rgba(0,0,0,${full}) 100%),linear-gradient(black 90%,rgba(0,0,0,${full}))`
     canvas.style.transform=full ? `translate(${screenX*full}px,${screenY*full}px) scale(${sx},${sy})` : ''
     if(full){
       const portrait=Math.min(1,aspect*sx/sy/.73)
